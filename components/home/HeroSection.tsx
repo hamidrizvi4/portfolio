@@ -45,7 +45,7 @@ export default function HeroSection() {
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <p className="label">[ Portfolio / ©2026 ]</p>
         <p className="label">
-          AI Engineer · Forward Deployed<span className="hidden sm:inline"> · New York</span>
+          AI Engineer · Agents and Evals<span className="hidden sm:inline"> · New York</span>
         </p>
       </div>
 
@@ -57,8 +57,8 @@ export default function HeroSection() {
             <HeroName lines={['Hamid', 'Rizvi']} />
           </h1>
           <p className="mt-5 max-w-2xl font-display text-[clamp(1.25rem,1.9vw,1.75rem)] leading-[1.25] text-beige lg:max-w-[min(40vw,34rem)]">
-            I deploy <em className="text-burgundy-bright">AI systems</em> into messy, real-world workflows, and write
-            down what broke.
+            I build <em className="text-burgundy-bright">AI systems</em> that decide what the model, the code, and a
+            human each own, then prove it with evals.
           </p>
         </div>
         <div className="relative md:col-span-5">

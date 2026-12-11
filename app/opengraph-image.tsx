@@ -9,7 +9,7 @@
 
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Hamid Rizvi — AI Engineer, Forward Deployed';
+export const alt = 'Hamid Rizvi — AI Engineer';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -41,7 +41,7 @@ export default function Image() {
                 textTransform: 'uppercase',
               }}
             >
-              AI ENGINEER · FORWARD DEPLOYED
+              AI ENGINEER · AGENTS AND EVALS
             </span>
           </div>
           <span
@@ -77,7 +77,7 @@ export default function Image() {
               letterSpacing: '-0.01em',
             }}
           >
-            I deploy AI into messy workflows, and write down what broke.
+            AI systems that decide what the model, the code, and a human each own.
           </div>
         </div>
 

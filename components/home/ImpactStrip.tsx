@@ -29,8 +29,8 @@ interface Metric {
 
 const METRICS: Metric[] = [
   { value: 80, suffix: '%', label: 'Onboarding time cut, 30 minutes to 5', source: 'LexTrack AI, capstone' },
-  { value: 99.5, decimals: 1, suffix: '%', label: 'Uptime across 50+ restaurant partners', source: 'LexTrack AI, internship' },
-  { value: 40, suffix: '%', label: 'Inference cost cut, held under 2s p95', source: 'LexTrack AI, internship' },
+  { value: 99.5, decimals: 1, suffix: '%', label: 'Uptime across B2B deployments, behind a 3-layer fallback', source: 'LexTrack AI, internship' },
+  { value: 40, suffix: '%', label: 'Inference cost cut by that fallback, held under 2s p95', source: 'LexTrack AI, internship' },
   { value: 14, suffix: '/14', label: 'Extraction accuracy at about one ninth the cost', source: 'ResidenceOS' },
   { value: 5, suffix: '/5', label: 'Unsafe auto-answers caught by an independent checker model', source: 'Claude Support Triage Agent' },
   { value: 100, suffix: '%', label: 'Tax math accuracy, by construction', source: 'QuadTax' },

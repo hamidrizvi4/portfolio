@@ -15,7 +15,7 @@ import OffDuty from '@/components/home/OffDuty';
 export const metadata: Metadata = {
   title: 'About',
   description:
-    "AI engineer in New York: how I work, experience, education, and skills. NYU '26, open to Forward Deployed Engineer and AI Engineer roles.",
+    "AI engineer in New York: how I work, experience, education, and skills. NYU '26, open to AI Engineer, Forward Deployed Engineer, and Product Engineer roles.",
 };
 
 // Carried over from the previous site's "How I work" page.
@@ -30,11 +30,11 @@ const PRINCIPLES = [
   },
   {
     title: 'Measure it instead of assuming it.',
-    body: "Every model choice gets a number. ResidenceOS's cheaper extraction model matched the baseline 14/14 on fixtures at about one ninth of the cost. On the triage agent, I hand-labeled the tickets and scored every routing change on must-escalate recall with ticket-level intervals. That is why my own cosine-similarity fix got rejected, and why the independent checker ships with its cost printed beside it: recall from 93.1% to 100%, coverage from 26.7% to 7.5%. At LexTrack, model evals across GPT-4, Claude, and Gemini cut inference cost 40% while holding sub-2s p95. And when a number is weaker, I say so: QuadTax's 35-to-10-minute filing time is self-tested, not user-tested yet.",
+    body: "Every model choice gets a number. ResidenceOS's cheaper extraction model matched the baseline 14/14 on fixtures at about one ninth of the cost. On the triage agent, I hand-labeled the tickets and scored every routing change on must-escalate recall with ticket-level intervals. That is why my own cosine-similarity fix got rejected, and why the independent checker ships with its cost printed beside it: recall from 93.1% to 100%, coverage from 26.7% to 7.5%. At LexTrack, the eval framework I built (LLM-as-judge plus deterministic precision and recall checks) picked the production models on quality and cost. And when a number is weaker, I say so: QuadTax's 35-to-10-minute filing time is self-tested, not user-tested yet.",
   },
   {
     title: 'Ship to real conditions, then write down what broke.',
-    body: "LexTrack's 3-layer fallback exists because a Gemini timeout during a merchant's setup was downtime, not a degraded answer; it held 99.5% uptime across 50+ partners. On ResidenceOS, a green RLS test suite hid a broken create-building form for six days, because every test checked that the wrong people were blocked and none checked that the right person could act. Stripe webhooks were silently redirected to the login page. Each one is written up with the fix. The habit that catches them: break the protection on purpose and confirm the check goes red.",
+    body: "LexTrack's 3-layer fallback exists because a model timeout in production was downtime, not a degraded answer; it held 99.5% uptime across B2B deployments and cut inference cost 40%. On ResidenceOS, a green RLS test suite hid a broken create-building form for six days, because every test checked that the wrong people were blocked and none checked that the right person could act. Stripe webhooks were silently redirected to the login page. Each one is written up with the fix. The habit that catches them: break the protection on purpose and confirm the check goes red.",
   },
 ];
 
@@ -125,7 +125,7 @@ export default function AboutPage() {
       </section>
 
       <section aria-labelledby="skills-label" className="container-site mt-section">
-        <SectionHeader id="skills-label" label="[04] Skills and certifications" />
+        <SectionHeader id="skills-label" label="[04] Skills" />
         <div className="mt-10 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {skills.map((s) => (
             <div key={s.group}>
@@ -137,15 +137,12 @@ export default function AboutPage() {
               </ul>
             </div>
           ))}
-          <div>
-            <h3 className="label">Certifications</h3>
-            <ul className="mt-4 flex flex-col gap-1.5 text-beige/90">
-              {certifications.map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
-          </div>
         </div>
+        {/* Product training, kept quiet: the role is engineering, the certificates are context. */}
+        <p className="mt-12 max-w-4xl border-t border-rule pt-6 text-sm leading-relaxed text-camel">
+          <span className="label mr-3">Certifications</span>
+          {certifications.join(' · ')}
+        </p>
       </section>
 
       <OffDuty />

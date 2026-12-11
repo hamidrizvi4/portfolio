@@ -9,13 +9,15 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://hamidrizvi.vercel.app'),
-  title: { default: 'Hamid Rizvi — AI Engineer, Forward Deployed', template: '%s · Hamid Rizvi' },
+  title: { default: 'Hamid Rizvi — AI Engineer', template: '%s · Hamid Rizvi' },
   description:
-    "AI engineer who deploys LLM systems into real workflows: hybrid rules-plus-LLM architectures, evals, guardrails, and honest write-ups of what broke. Shipped production AI at LexTrack AI. NYU '26, open to Forward Deployed Engineer and AI Engineer roles.",
+    "AI engineer who builds LLM systems that treat model output as untrusted input: agents, evals, and guardrails, deciding what the model, the code, and a human each own. Production work at LexTrack AI. NYU '26, open to AI Engineer, Forward Deployed Engineer, and Product Engineer roles.",
   authors: [{ name: 'Hamid Rizvi' }],
   keywords: [
-    'Forward Deployed Engineer',
     'AI Engineer',
+    'Forward Deployed Engineer',
+    'Product Engineer',
+    'Agent Engineer',
     'LLM Evals',
     'NYU',
     'Hamid Rizvi',
@@ -26,16 +28,16 @@ export const metadata: Metadata = {
     'Portfolio',
   ],
   openGraph: {
-    title: 'Hamid Rizvi — AI Engineer, Forward Deployed',
-    description: "I deploy AI into messy real-world workflows, and write down what broke. Open to FDE and AI Engineer roles.",
+    title: 'Hamid Rizvi — AI Engineer',
+    description: "I build AI systems that decide what the model, the code, and a human each own, then prove it with evals.",
     type: 'website',
     locale: 'en_US',
     siteName: 'Hamid Rizvi',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Hamid Rizvi — AI Engineer, Forward Deployed',
-    description: "I deploy AI into messy real-world workflows, and write down what broke. Open to FDE and AI Engineer roles.",
+    title: 'Hamid Rizvi — AI Engineer',
+    description: "I build AI systems that decide what the model, the code, and a human each own, then prove it with evals.",
   },
   robots: {
     index: true,

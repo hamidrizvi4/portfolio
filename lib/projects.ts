@@ -6,11 +6,11 @@
  * and lib/deep-dives.ts, keyed by the same slug.
  *
  * Tiers follow the FDE "depth over volume" structure: LexTrack is
- * experience, three projects are featured, the rest is earlier work.
+ * experience, three projects are featured (the Triage Agent leads: public
+ * code and a real evaluation), the rest is earlier work.
  *
  * Images live under public/work/<slug>/. A project without them renders a
  * tinted placeholder card in every slot (components/home/ProjectVisual.tsx).
- * TODO(hamid): images for the earlier-work projects.
  */
 
 export type Tier = 'experience' | 'featured' | 'earlier';
@@ -48,7 +48,7 @@ export const projects: Project[] = [
     title: 'LexTrack AI',
     year: '2025 — 2026',
     role: 'AI/ML Product Engineering Intern · Capstone Lead AI Developer & PM',
-    category: 'Production RAG, hybrid rules-plus-LLM',
+    category: 'Production RAG, evals, and fallbacks',
     tier: 'experience',
     hero: {
       src: '/work/lextrack/team.jpeg',
@@ -68,45 +68,6 @@ export const projects: Project[] = [
         src: '/work/lextrack/poster.jpeg',
         alt: 'LexTrack AI capstone poster: sponsor vision, project scope, key findings, the reservation app user workflow, and the pricing model.',
         ratio: 1179 / 860,
-      },
-    ],
-  },
-  {
-    slug: 'residenceos',
-    title: 'ResidenceOS',
-    year: '2026',
-    role: 'Solo build',
-    category: 'Document intelligence for NYC compliance',
-    tier: 'featured',
-    note: 'Pre-launch. The live demo runs on a synthetic portfolio with Stripe in test mode, and there are no paying customers yet.',
-    hero: {
-      src: '/work/residenceos/hero.png',
-      alt: 'ResidenceOS compliance table: obligations by law, building, due date, and status, with a source column showing whether each came from an uploaded document, a city database, or manual entry.',
-    },
-    preview: {
-      src: '/work/residenceos/preview.png',
-      alt: "ResidenceOS portfolio view for a firm admin: an AI compliance briefing, a compliance heatmap by building, and the items needing attention.",
-    },
-    details: [
-      {
-        src: '/work/residenceos/firm-admin.png',
-        alt: "ResidenceOS portfolio view for a firm admin: a model-written compliance briefing ranking overdue, at-risk, and upcoming obligations by law and building, above the compliance heatmap.",
-        ratio: 2855 / 1998,
-      },
-      {
-        src: '/work/residenceos/board-member.png',
-        alt: 'ResidenceOS building view for a board member: units on file, occupancy, and a compliance summary with due dates.',
-        ratio: 2880 / 2000,
-      },
-      {
-        src: '/work/residenceos/tenant.png',
-        alt: "ResidenceOS tenant view of one unit: monthly rent, lease end date, and open requests.",
-        ratio: 2880 / 2000,
-      },
-      {
-        src: '/work/residenceos/maintenance.png',
-        alt: 'ResidenceOS maintenance list with urgency, category, age against the acknowledgement SLA, and assigned vendor for each request.',
-        ratio: 2880 / 2000,
       },
     ],
   },
@@ -145,7 +106,7 @@ export const projects: Project[] = [
       {
         src: '/work/triage/queue.png',
         alt: 'Triage agent review queue: each ticket with its category, routing reason, confidence, and age.',
-        ratio: 2928 / 1736,
+        ratio: 2560 / 1600,
         upClose: false,
       },
       {
@@ -157,15 +118,50 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'residenceos',
+    title: 'ResidenceOS',
+    year: '2026',
+    role: 'Solo build',
+    category: 'Document intelligence for NYC compliance',
+    tier: 'featured',
+    note: 'Pre-launch. The live demo runs on a synthetic portfolio with Stripe in test mode, and there are no paying customers yet.',
+    hero: {
+      src: '/work/residenceos/hero.png',
+      alt: 'ResidenceOS compliance table: obligations by law, building, due date, and status, with a source column showing whether each came from an uploaded document, a city database, or manual entry.',
+    },
+    preview: {
+      src: '/work/residenceos/preview.png',
+      alt: "ResidenceOS portfolio view for a firm admin: an AI compliance briefing, a compliance heatmap by building, and the items needing attention.",
+    },
+    details: [
+      {
+        src: '/work/residenceos/firm-admin.png',
+        alt: "ResidenceOS portfolio view for a firm admin: a model-written compliance briefing ranking overdue, at-risk, and upcoming obligations by law and building, above the compliance heatmap.",
+        ratio: 2855 / 1998,
+      },
+      {
+        src: '/work/residenceos/board-member.png',
+        alt: 'ResidenceOS building view for a board member: units on file, occupancy, and a compliance summary with due dates.',
+        ratio: 2410 / 1506,
+      },
+      {
+        src: '/work/residenceos/maintenance.png',
+        alt: 'ResidenceOS maintenance list with urgency, category, age against the acknowledgement SLA, and assigned vendor for each request.',
+        ratio: 2410 / 1506,
+      },
+    ],
+  },
+  {
     slug: 'quadtax',
     title: 'QuadTax',
     year: '2026',
-    role: 'Product lead · 3-person team',
+    role: 'Tech and product lead · 3-person team',
     category: 'AI tax filing, deterministic math',
     tier: 'featured',
+    note: 'Not publicly hosted. The screenshots come from a production build running a worked test filer, Wei Chen; the code is on GitHub.',
     hero: {
-      src: '/work/quadtax/hero.png',
-      alt: 'QuadTax landing page, "Photograph your W-2. We handle the rest.", with phone mockups of the document upload and personal details steps.',
+      src: '/work/quadtax/hero.jpg',
+      alt: 'QuadTax landing page, "Photograph your W-2. We handle the rest.", with phone mockups of the document upload and personal details steps, and the promise of deterministic math, 66 Pub 901-verified treaties, and federal plus New York returns.',
     },
     preview: {
       src: '/work/quadtax/results.png',
@@ -196,6 +192,28 @@ export const projects: Project[] = [
     role: 'Personal project',
     category: 'Pandas computes, Gemini explains',
     tier: 'earlier',
+    note: 'Built on the public Olist e-commerce dataset, not client data.',
+    hero: {
+      src: '/work/analytics/hero.jpg',
+      alt: 'Purchase Analytics dashboard on the Olist dataset: $19.8M total revenue, 110,194 orders, 93,357 active customers, and a $179.47 average order value.',
+    },
+    details: [
+      {
+        src: '/work/analytics/segments.jpg',
+        alt: 'Customer segments view: Champions, Loyal Customers, Potential Loyalists, At Risk, and Lost, with a Gemini-written retention strategy for the selected segment.',
+        ratio: 2400 / 1367,
+      },
+      {
+        src: '/work/analytics/dataviz.jpg',
+        alt: 'Revenue over time and an RFM segmentation donut chart.',
+        ratio: 2400 / 1369,
+      },
+      {
+        src: '/work/analytics/ai-insights.jpg',
+        alt: 'AI-powered insights panel: three model-written observations about revenue concentration and segment opportunities, generated from Pandas-computed metrics.',
+        ratio: 2400 / 1370,
+      },
+    ],
   },
   {
     slug: 'squirrel',
@@ -204,14 +222,46 @@ export const projects: Project[] = [
     role: '2-person team',
     category: 'Codebase Q&A with validated citations',
     tier: 'earlier',
+    hero: {
+      src: '/work/squirrel/hero.jpg',
+      alt: 'Squirrel AI landing page: "Understand any GitHub repository in seconds with AI", with Try it now and View examples buttons.',
+    },
+    details: [
+      {
+        src: '/work/squirrel/analyze.jpg',
+        alt: 'Squirrel AI repository analysis input with popular example repositories (React, Vue.js, FastAPI).',
+        ratio: 2400 / 1357,
+      },
+      {
+        src: '/work/squirrel/features.jpg',
+        alt: 'Squirrel AI feature cards: smart analysis, instant Q&A, multi-language support, and caching.',
+        ratio: 2400 / 1357,
+      },
+    ],
   },
   {
     slug: 'equiply',
     title: 'Equiply Asset Intelligence',
     year: 'Tournament',
-    role: 'Optimal Tier submission',
+    role: 'Solo · Optimal Tier submission',
     category: 'Client-side data enrichment',
     tier: 'earlier',
+    hero: {
+      src: '/work/equiply/hero.png',
+      alt: 'Equiply lifecycle dashboard: 801 total assets, 478 critical, 207 warning, and 52% date confidence, with an urgent-action banner and search filters.',
+    },
+    details: [
+      {
+        src: '/work/equiply/distribution.png',
+        alt: 'Device type distribution donut across 801 assets, led by patient monitors and defibrillators.',
+        ratio: 2356 / 1428,
+      },
+      {
+        src: '/work/equiply/table.png',
+        alt: 'Enriched equipment table: manufacturer, model, serial number, device type, decoded manufacture date, lifecycle status, and confidence.',
+        ratio: 2368 / 1422,
+      },
+    ],
   },
 ];
 

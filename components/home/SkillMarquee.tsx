@@ -14,13 +14,14 @@ import SectionHeader from './SectionHeader';
 
 const CAPABILITIES = [
   'Production AI',
-  'RAG Systems',
+  'Agents & Tool Calling',
   'LLM Evals',
-  'Agentic Workflows',
+  'Multi-Agent Systems',
+  'RAG Systems',
   'Guardrails',
+  'MCP',
   'Document Intelligence',
-  'Customer Discovery',
-  '0→1 Builds',
+  'Product Engineering',
   'Cost & Latency',
 ];
 

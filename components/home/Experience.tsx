@@ -2,7 +2,7 @@
  * Experience.tsx
  *
  * LexTrack AI, presented as work experience rather than a project: it is the
- * one deployment with real users and an uptime bar, so it leads the page.
+ * one production deployment, so it leads the page.
  * Two roles, each with the outcome Hamid owned, plus the CEO's reference.
  * Copy is sourced from lib/hamid-knowledge.md.
  */
@@ -15,7 +15,7 @@ const ROLES = [
   {
     title: 'AI/ML Product Engineering Intern',
     period: 'Feb — May 2026',
-    body: 'Owned production for the template I had designed: a 3-layer fallback (primary model, cached response, deterministic default) held 99.5% uptime across 50+ live restaurant partners, and model evals across GPT-4, Claude, and Gemini cut inference cost 40% at sub-2s p95.',
+    body: 'Built the eval framework (LLM-as-judge plus deterministic precision and recall checks) that picked the production models across frontier, open-weight, and Chinese-lab options; designed a 3-layer fallback that cut inference cost 40% at sub-2s p95 and 99.5% uptime across B2B deployments; and built the production RAG pipelines behind them.',
   },
   {
     title: '[Capstone Project] Lead AI Developer & Product Manager',
@@ -41,8 +41,8 @@ export default function Experience() {
             <span className="transition-colors duration-base group-hover:text-burgundy-bright">LexTrack AI</span>
           </Link>
           <p className="mt-4 max-w-sm text-camel">
-            A 1-click, no-code app builder. I worked on the restaurant reservation template SMB restaurants use instead
-            of SevenRooms or OpenTable. New York.
+            A 1-click full-stack app builder. I led its restaurant reservation template as a capstone, then came back to
+            work on the production platform. New York.
           </p>
           <Link href="/work/lextrack" className="mt-6 inline-block text-sm text-beige underline-offset-4 hover:underline">
             Read the case study →

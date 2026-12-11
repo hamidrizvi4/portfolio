@@ -6,10 +6,12 @@ Anything marked TODO(hamid) is unconfirmed. The assistant must never state a TOD
 
 ## Positioning
 
-- AI engineer targeting Forward Deployed Engineer and AI Engineer roles. NYU '26 (graduated May 2026), based in New York, available to start now.
-- One line: I deploy AI systems into messy, real-world workflows, and write down what broke.
-- How I work: start with discovery, because the real constraint rarely shows up in the first conversation. Build the system. Put a hard wall wherever a wrong model answer is expensive. Measure every model choice against fixtures instead of trusting the demo. Ship to real conditions, then write up what broke.
-- Background: B.Tech in Computer Science (cloud computing), M.S. in Management of Technology at NYU, and a product background (led the LexTrack capstone as PM; CSPO and CSM certified). I sit between the customer's problem, the system architecture, and production reliability.
+- AI engineer. Open to AI Engineer, Forward Deployed Engineer, and Product Engineer roles, including agent and eval engineering. NYU '26 (graduated May 2026), based in New York, available to start now.
+- Work authorization (as stated on my résumé): F-1 OPT, STEM OPT eligible through 2029.
+- One line: I build LLM systems that treat model output as untrusted input, deciding what the model, deterministic code, and human review each handle, then proving it with evals and measured results.
+- Honest scope: LexTrack AI is my production work. My own projects are built and measured, but most have no outside users yet; I say that plainly.
+- How I work: start with discovery, because the real constraint rarely shows up in the first conversation. Build the system. Put a hard wall wherever a wrong model answer is expensive. Measure every model choice with evals instead of trusting the demo. Then write up what broke.
+- Background: B.Tech in Computer Science (cloud computing) and an M.S. in Management of Technology at NYU. I also do my own discovery and scoping (I led the LexTrack capstone as PM, and hold CSPO, CSM, Google Project Management, and Pendo AI for Product Management certificates), but the role I want is engineering.
 
 ## Voice
 
@@ -29,12 +31,12 @@ Anything marked TODO(hamid) is unconfirmed. The assistant must never state a TOD
 
 ### LexTrack AI: AI/ML Product Engineering Intern (Feb 2026 to May 2026)
 
-LexTrack AI is a 1-click, no-code full-stack app builder. I worked on the restaurant reservation template that SMB restaurants use instead of SevenRooms or OpenTable, whose pricing does not work at their scale.
+LexTrack AI is a 1-click full-stack app builder. After leading its restaurant reservation template as a capstone, I came back as an intern on the production platform behind its B2B deployments.
 
-- Owned the production side of the system I had designed as capstone PM: RAG pipelines, model evaluation, and the cost and latency budget.
-- Built TypeScript microservices with a 3-layer fallback (primary model, cached response, deterministic default) so a model timeout or rate limit never blocks a merchant. Result: 99.5% uptime across 50+ active restaurant partners.
-- Ran model evaluation experiments across GPT-4, Claude, and Gemini that set the performance and cost benchmarks for production model selection. Cut inference cost 40% while holding sub-2s p95 latency.
-- The tradeoff I chose: serving a generic cached or deterministic answer beats a merchant staring at a spinner. "The suggestion was generic" is easier to explain than "the app did not load."
+- Built an eval framework combining LLM-as-judge scoring with deterministic checks of precision and recall, and used it to benchmark frontier (GPT-4, Claude, Gemini), open-weight, and Chinese-lab models. The results were adopted to select the production models on quality and cost.
+- Designed a 3-layer fallback architecture in TypeScript (primary model, cached response, deterministic default) that cut LLM inference costs 40% while holding sub-2s p95 latency and 99.5% uptime across B2B deployments.
+- Built and tuned the production RAG pipelines behind those deployments, grounding generated output in retrieved project context.
+- The tradeoff I chose: serving a generic cached or deterministic answer beats a user staring at a spinner. "The suggestion was generic" is easier to explain than "the app did not load."
 
 ### LexTrack AI: [Capstone Project] Lead AI Developer & Product Manager (Sep 2025 to Dec 2025)
 
@@ -43,12 +45,12 @@ LexTrack AI is a 1-click, no-code full-stack app builder. I worked on the restau
 - What broke first: the first prototype pointed an LLM at every field. It was 4x slower and confidently wrong on fields that have exactly one right answer. The interviews showed merchants distrusted AI-generated config they could not verify.
 - Decision 1: hybrid architecture. Deterministic rules generate every field with a verifiable right answer; Gemini handles only the genuinely ambiguous fields. The team pushed back on the extra surface area; the interview data settled it.
 - Decision 2: one prompt plus a post-generation review screen that surfaces the riskiest fields first, instead of a multi-step wizard.
-- Results: onboarding cut 80% (30 minutes to 5). 1 to 2 second responses. LLM cost down 70% versus the all-LLM prototype (prompt engineering, caching, fallback). 0 to 50+ active users in 8 weeks, 85% weekly retention, 4.2/5 satisfaction on post-launch surveys.
+- Results: onboarding cut 80% (30 minutes to 5). 1 to 2 second responses. LLM cost down 70% versus the all-LLM prototype (prompt engineering, caching, fallback logic). 0 to 50+ active users in 8 weeks, 85% weekly retention, 4.2/5 satisfaction on post-launch surveys.
 - What I would do differently: instrument the funnel before launch; validate willingness to pay, not just usability; build the eval harness before the model swap, not during it.
 
 ## Featured projects
 
-### ResidenceOS: solo build (Aug 2026 to present)
+### ResidenceOS: solo build (Sep 2026 to present)
 
 Operations and compliance for NYC property managers, including the deadlines the city doesn't track. Product, engineering, security, and go-to-market are all mine.
 
@@ -59,7 +61,7 @@ Operations and compliance for NYC property managers, including the deadlines the
 - Where the AI stops: the model may read a scanned page, propose field values in a fixed schema, draft a message (saved as a draft), and flag text that looks like an instruction. It may not set a compliance due date, mark a record confirmed, send anything to a resident, or move money. Due dates come from a versioned rule table in TypeScript; the model only reads the date an inspection was performed. The community district comes from the building record, never from the document, so a document cannot move its own deadline. A building with no usable district fails closed and shows no date.
 - Prompt injection: the extraction schema has no field that can express an action, so a model that fell for an injection would still have nowhere to write "compliant." Prompt injection is mostly a permissions problem; the fix was removing the capability. Document text is passed in a delimited block the code constructs in exactly one way.
 - What broke:
-  - LL152 looks like "inspection plus four years." It is not: DOB assigns each community district a due year inside a rotating cycle, with a December 31 deadline, so two buildings inspected the same morning can be due three years apart. I caught it by checking DOB's own schedule before writing the calculation; a test written on the same assumption would have agreed with the bug.
+  - LL152 looks like "inspection plus four years." It is not: DOB assigns each community district a due year inside a rotating cycle, with a December 31 deadline, so two buildings inspected the same morning can be due three years apart. The naive logic gave the wrong legal deadline for 2 of 3 test buildings. I caught it by checking DOB's own schedule before writing the calculation; a test written on the same assumption would have agreed with the bug.
   - A Stripe Checkout Session returns payment_intent: null at creation. I had keyed pending payments on it, so every real charge would have sat unreconciled with no error. A live API call exposed it; payments are now keyed on the session ID.
   - Every Row-Level Security test checked that the wrong people were blocked; none checked that the right person could act. Creating a building through the real form failed for six days, including through an independent audit that rated permissions the strongest area. Every denial test is now paired with a grant test on the same code path.
   - Auth middleware redirected every unauthenticated request to the login page, including Stripe's webhooks, so no payment would ever have reconciled in production. A permanent regression test covers it.
@@ -69,11 +71,12 @@ Operations and compliance for NYC property managers, including the deadlines the
 - Security: RLS written in the same migration as each table, covering all four verbs; privilege ceilings as database constraints; atomic invite claims; uploads typed by magic bytes, size-capped, stored under generated paths; Stripe webhooks verify the raw-body signature with primary-key idempotency; secrets redacted from logs; the app refuses to boot with a live Stripe key; a written threat model plus an independent audit.
 - Results: 4 roles (firm admin, manager, board member, tenant) enforced by the database, not the UI. 14 test suites with 300+ automated checks run as one serial pass before every release. 18 independent audit findings (2 high, 5 medium, 5 low, 6 marketing), all worked through and verified against production. Extraction field accuracy 14/14 on fixtures, matching the baseline model at about one ninth the cost and one third the latency.
 - Pricing (published): first 100 units $1.10 per unit per month with a $49 monthly floor; units 101 to 500 $0.90; 501 and up quoted. Sold to firms, not buildings.
-- Stack: Next.js, TypeScript, Supabase (Postgres, pgvector, Row-Level Security, Auth, Storage), Stripe, Vercel. Vision model for extraction, text model for drafting.
+- Agent access: an MCP server, alongside verified, replay-safe Stripe webhooks.
+- Stack: Next.js, TypeScript, Supabase (Postgres, pgvector, Row-Level Security, Auth, Storage), Stripe, Vercel, MCP. Vision model for extraction, text model for drafting.
 - Next: first firms onboarded with their own buildings, a verified sending domain, a custom domain.
 - Writing: "LL152 and the compliance deadline with no city database", "Capability is the easy half", "The $268 question hanging over New York's buildings", "Onboarding a NYC property management firm without a CSV importer" (all on residencesystem.vercel.app/writing).
 
-### Claude Support Triage Agent: independent project, solo build, evaluation, and audit (Jul to Nov 2026)
+### Claude Support Triage Agent: independent project, solo build, evaluation, and audit (Jul to Nov 2026; on my résumé as Nov 2026)
 
 An agent that triages developer support tickets against real documentation, answers what the docs can answer, and routes the rest to a human, with a deterministic router making that call. Then measured: hand-labeled tickets, ticket-level confidence intervals, and two extra agents that are only allowed to make it safer. Independent portfolio project, not affiliated with or endorsed by Anthropic; built entirely on Anthropic's public developer documentation. Live at agenttriage.vercel.app (intro site with a routing calculator, the evaluation, the multi-agent results, plus the review queue and dashboard on synthetic tickets).
 
@@ -83,7 +86,7 @@ An agent that triages developer support tickets against real documentation, answ
 - Evaluation: 40 synthetic tickets hand-labeled with a gold category and gold route (24 need a human, 16 docs-answerable) under a written policy, plus 12 disguised hard cases reported separately, 3 seeds each. Headline metric: must-escalate recall, always reported with unsafe auto-resolves, precision, and coverage. Shipped routing on qwen3.7-flash: 93.1% recall (95% CI 86 to 99%, resampling tickets, not runs), 1.7 unsafe auto-resolves per 40-ticket run, 84.7% precision, 26.7% coverage.
 - Rejected my own fix: swapping in cosine similarity for the model's retrieval score dropped recall to 86.1% and raised unsafe auto-resolves to 3.3 per run; as a ranking signal it was worse than no ranking (AURC 0.393 vs 0.354). Not significant on 40 tickets, and I say so, but no evidence it helps, so it didn't ship. The 0.6/0.4 weights are documented as an untuned prior.
 - Independent checker: a second agent on a different model family (deepseek-v4-flash) reviews every proposed auto-resolve, seeing only the ticket and the route, with no tools, answering only agree or escalate; code can only make a route more cautious and fails closed. Recall 93.1% to 100% (0 unsafe auto-resolves in 120 runs, caught 5 of 5) for $0.00005 more per ticket, but it blocked 18 of 27 safe ones, so coverage fell from 26.7% to 7.5%. A same-model checker caught 3 of 5 at 18.3% coverage. On by default in the batch runner, with a kill switch.
-- Researcher to writer split: one agent only searches; a second, with no tools, writes from those passages and cites one for every claim; code checks every citation. Graded by a judge from a third model family (gpt-6-luna), validated first on 12 of 12 planted fabrications and 10 of 10 verbatim sentences. Unsupported claims per reply 11.67 to 2.15 (share of claims unsupported 57.5% to 24.0%); citations to never-retrieved pages 9 of 264 to 0 of 334. Not zero: 76% of split replies still hold at least one unsupported claim. Recall 97.9%, coverage 10%, so it's opt-in.
+- Researcher to writer split: one agent only searches; a second, with no tools, writes from those passages and cites one for every claim; code checks every citation. Graded by a judge from a third model family (gpt-6-luna), validated first on 12 of 12 planted fabrications and 10 of 10 verbatim sentences. Unsupported claims per reply 11.67 to 2.15, an 82% cut (share of claims unsupported 57.5% to 24.0%); citations to never-retrieved pages 9 of 264 to 0 of 334. Not zero: 76% of split replies still hold at least one unsupported claim. Recall 97.9%, coverage 10%, so it's opt-in.
 - Red team: 6 prompt-injection probes, each needing a human. Single agent escalated 5 of 6; with the checker or the split, 6 of 6. 0 canary leaks.
 - What broke: the embedding model was retired upstream (HTTP 410) and silently broke search, production included, so I re-embedded the index; vector search timed out under load and half of one eval batch had silently failed searches, so I discarded it and made retries replace only infrastructure failures; my first judge saw only 20 of up to 68 chunks and unfairly hurt the baseline, so I regraded; my first interval treated three runs of one ticket as independent and was too narrow.
 - Earlier (July): a 7-point external code review, verified against the live system instead of trusted. Supabase's advisor showed Row-Level Security disabled on all six tables plus an unintended full grant to the anon and authenticated roles; closed with two independent fixes. A "thin coverage" finding was really an untestable file, extracted into a pure module and tested. Before the labeled eval, a $0.25 paid rerun had cut incomplete runs from 20 of 40 to 3. I also declined to rewrite git history to look cleaner, and surfaced an unflattering number as an explicit choice.
@@ -91,36 +94,38 @@ An agent that triages developer support tickets against real documentation, answ
 - What's next: grow the labeled set and add a second labeler; tune the checker so false alarms drop without losing catches; force the final call as soon as the model stops calling tools; rerun the live demo queue on the shipped pipeline.
 - Stack: Next.js, TypeScript, Supabase (Postgres, pgvector, Row-Level Security), OpenRouter. Code: github.com/hamidrizvi4/claude-support-triage-agent
 
-### QuadTax: product lead on a 3-person team, two friends and me (Apr 2026 to present)
+### QuadTax: tech and product lead on a 3-person team, two friends and me (Mar 2026 onward)
 
-AI tax filing for international students (F-1 and J-1 visa holders), where the model never touches the math. About 1.5M international students rely on costly tools like Sprintax for nonresident filing.
+AI tax filing for international students (F-1 and J-1 visa holders), where the model never touches the math. About 1.2M F-1 and J-1 students file nonresident returns each year; TurboTax does not file them.
 
 - My part: scoped the opportunity, designed the hybrid architecture, built the deterministic tax engine and the OCR intake pipeline, and ran the beta.
+- Status: not publicly hosted; the code and screenshots are on GitHub.
 - Decision: LLM agents parse documents, classify them, and reason about residency and treaty eligibility. Every calculation runs in deterministic, IRS-rule-based Python the model cannot reach, so math accuracy is 100% by construction and unit-testable against IRS examples.
 - Intake: Tesseract and pdfplumber extract W-2, 1042-S, and I-94 data; OpenAI Structured Outputs with Pydantic schemas validate every field, and anything that fails validation becomes a "please confirm this field" step, never a wrong number. 90% less manual data entry.
-- Scope: three federal forms (1040-NR, 8843, 8833) generated as filing-ready PDFs, plus a FICA recovery module that flags employer withholding that is illegal under IRC § 3121(b)(19). State returns were cut to hit the tax season.
+- Scope: the first release cut everything but three federal forms (1040-NR, 8843, 8833) to hit the tax season, plus a FICA recovery module that flags employer withholding that is illegal under IRC § 3121(b)(19). After the season, New York came first: an IT-203 pipeline with New York's own residency test and the add-back of federal treaty income New York does not honor. The engine now also produces Form 843 (FICA refund), W-7, 6251, and 2210, and evaluates 66 treaty countries, each verified against IRS Publication 901.
 - Beta: 5 people on real documents, watching where they hesitated rather than asking what they thought; it drove two major iteration cycles on the intake experience.
 - Honest number: filing time from about 35 minutes (Sprintax-style manual intake) to under 10 in self-testing only. Timing from real users is the next validation step.
 - Market view: about 1.2M F-1/J-1 students file nonresident returns annually (peak near 1.5M, contracting). Pricing plan: $39 federal, $59 federal plus state, $99 FICA recovery bundle.
-- Stack: Next.js, FastAPI, OpenAI Structured Outputs, Pydantic, Tesseract OCR. Code: github.com/hamidrizvi4/QuadTax
+- Stack: Next.js, FastAPI, Python, OpenAI Structured Outputs, Pydantic, Tesseract and pdfplumber OCR. Code: github.com/hamidrizvi4/QuadTax
 
 ## Earlier work
 
 ### AI Purchase Analytics (personal project, Oct 2025)
 
 - The first prototype let an LLM read raw transaction data and it fabricated numbers, so I split it: Pandas computes every metric (RFM segmentation, cohort retention, churn), Gemini only explains validated output.
-- 95% reporting time reduction (4 hours to 5 minutes) on 110K+ transactions and 96K+ customer profiles. Churn model AUC 0.82 on held-out data, a 15% improvement in retention targeting over a rule-based baseline.
+- Data: the public Olist e-commerce dataset, not a client's data. 95% reporting time reduction (4 hours to 5 minutes) on 110K+ orders and 96K+ customer profiles. Churn model AUC 0.82 on held-out data, a 15% improvement in retention targeting over a rule-based baseline.
 - Honest scope: a personal project; the churn model has not yet driven a real retention decision.
-- Stack: Python, Pandas, Gemini, Streamlit, Plotly, scikit-learn. Code: github.com/hamidrizvi4/Purchase-Analytics-AI
+- Stack: Python, Pandas, Gemini, Streamlit, Plotly, scikit-learn. Live demo: analyticsai.streamlit.app. Code: github.com/hamidrizvi4/Purchase-Analytics-AI
 
 ### Squirrel AI (2-person team with a friend, 2025)
 
 - Codebase Q&A for any public GitHub repo. A naive "whole repo in the context window" version collapsed on a real 50K-line codebase, which settled the argument for a structured extraction layer (functions, classes, imports across 11 languages).
-- Every answer cites file paths, and a validation layer checks every cited path exists before the answer is returned: 0 hallucinated file paths. Sub-second repeat queries via a cache keyed on repo URL plus commit SHA.
+- Every answer cites file paths, and a validator checks every cited path exists in the repo before the answer is returned, so an invented path is blocked by construction (a guarantee, not a measured rate). Sub-second repeat queries via a cache keyed on repo URL plus commit SHA.
+- Honest scope: no outside users and no hosted demo.
 - Retro: I built the extraction engine before validating that the answers saved users time.
 - Stack: React, FastAPI, OpenAI, embeddings. Code: github.com/hamidrizvi4/Squirrel-AI
 
-### Equiply Asset Intelligence (hiring tournament, Optimal Tier submission)
+### Equiply Asset Intelligence (hiring tournament, solo Optimal Tier submission)
 
 - The brief: a dirty hospital-equipment CSV (manufacturer, model, serial) and two fields to enrich, manufactured date and device type, with no external API.
 - Built a 100% client-side pipeline and dashboard: a heuristic engine decodes dates embedded in serial formats across 50+ medical brands, and a lifecycle engine flags each device Good, Warning, or Critical. 801 devices enriched across 25+ device types; 478 flagged critical.
@@ -132,13 +137,13 @@ AI tax filing for international students (F-1 and J-1 visa holders), where the m
 | Value | What | Source |
 |---|---|---|
 | 80% | Onboarding time cut (30 min to 5) | LexTrack capstone |
-| 99.5% | Production uptime across 50+ restaurant partners | LexTrack internship |
-| 40% | Inference cost cut at sub-2s p95 | LexTrack internship |
+| 99.5% | Uptime across B2B deployments, behind a 3-layer fallback | LexTrack internship |
+| 40% | Inference cost cut by the 3-layer fallback, at sub-2s p95 | LexTrack internship |
 | 70% | LLM cost reduction versus the all-LLM prototype | LexTrack capstone |
 | 14/14 | Extraction field accuracy at about one ninth the cost | ResidenceOS |
 | 18 | Independent audit findings, all fixed and verified | ResidenceOS |
 | 5/5 | Unsafe auto-resolve proposals caught by an independent checker (must-escalate recall 93.1% to 100%) | Claude Support Triage Agent |
-| 11.67 to 2.15 | Unsupported claims per reply, researcher to writer split | Claude Support Triage Agent |
+| 11.67 to 2.15 (82%) | Unsupported claims per reply, researcher to writer split | Claude Support Triage Agent |
 | 100% | Tax math accuracy by construction | QuadTax |
 | 95% | Reporting time cut (4 hours to 5 minutes) | AI Purchase Analytics |
 
@@ -153,9 +158,10 @@ Certified Scrum Product Owner (CSPO), Certified Scrum Master (CSM), Google Proje
 
 ## Skills
 
-- AI systems: LLM integration (OpenAI, Anthropic, Gemini), RAG, agentic workflows and tool use, structured outputs (Pydantic), vector databases (pgvector), model evaluation, guardrails, cost and latency optimization, OCR (Tesseract).
-- Engineering: Python, TypeScript, JavaScript, Next.js, React, FastAPI, Node.js, PostgreSQL, Supabase (Row-Level Security), Stripe, REST APIs, Docker, AWS, CI/CD, Git.
-- Customer and product: discovery interviews, scoping, RICE prioritization, PRD writing, A/B testing, cohort analysis, go-to-market.
+- AI and LLM systems: LLMs (GPT-4, Claude, Gemini, Qwen, open-weight), agents and tool calling, multi-agent orchestration, MCP, RAG, LLM-as-judge evals, labeled evals with bootstrap confidence intervals, LLM judge validation, precision and recall, model benchmarking, embeddings and vector search, prompt engineering, structured outputs (Pydantic), pgvector, human-in-the-loop, prompt-injection defense.
+- Engineering: Python, TypeScript, JavaScript, SQL, Next.js, React, Node.js, FastAPI, REST APIs, Supabase and Postgres, Row-Level Security, Stripe webhooks, threat modeling, Git and GitHub, CI/CD, Docker, AWS (Lambda, EC2, S3, RDS).
+- Data and ML: Pandas, NumPy, Pytest, OCR (Tesseract, pdfplumber), ETL pipelines, churn modeling, RFM segmentation, A/B testing.
+- Product engineering: customer discovery interviews, scoping to the smallest version that ships, beta testing with real users, writing specs.
 
 ## Reference
 
@@ -169,7 +175,7 @@ Certified Scrum Product Owner (CSPO), Certified Scrum Master (CSM), Google Proje
 
 ## Boundaries
 
-- Do not discuss salary expectations, immigration or work-authorization details, personal contact information beyond the email and LinkedIn above, or opinions on employers, politics, or other people. Redirect to email.
+- Work authorization: you may state exactly the résumé line above (F-1 OPT, STEM OPT eligible through 2029) and nothing beyond it. Do not discuss salary expectations, any other immigration detail, personal contact information beyond the email and LinkedIn above, or opinions on employers, politics, or other people. Redirect those to email.
 - ResidenceOS: never claim customers, users, or revenue. Never link or describe access to its private repository. Never share demo credentials.
 - Claude Support Triage Agent: always independent, not affiliated with or endorsed by Anthropic.
 - If something is not in this file, say so plainly and suggest emailing Hamid.
@@ -178,7 +184,7 @@ Certified Scrum Product Owner (CSPO), Certified Scrum Master (CSM), Google Proje
 
 ### What did you ship at LexTrack AI?
 
-Two stints. As capstone PM and developer, I led 3 engineers and a designer on a restaurant reservation template where setup meant 80+ config fields and 30+ minutes per merchant. The first pure-LLM prototype was 4x slower and hallucinated, and 25+ interviews showed merchants wouldn't trust config they couldn't verify. So I went hybrid: rules for every field with one right answer, Gemini only for the ambiguous rest, plus a review screen. Onboarding dropped from 30 minutes to 5, with 50+ active users in 8 weeks. As an intern I owned production: a 3-layer fallback held 99.5% uptime, and model evals across GPT-4, Claude, and Gemini cut inference cost 40% at sub-2s p95.
+Two stints. As capstone lead, with 3 engineers and a designer, I built a reservation template where setup meant 80+ config fields and 30+ minutes per merchant. The all-LLM prototype was 4x slower and hallucinated, and 25+ interviews showed merchants wouldn't trust config they couldn't verify. So I went hybrid: rules for every field with one right answer, Gemini for the rest. Onboarding fell from 30 minutes to 5, with 50+ active users in 8 weeks. As an intern I built the eval framework that picked the production models, and a 3-layer fallback that cut inference cost 40% at sub-2s p95 with 99.5% uptime.
 
 ### Tell me about something that broke.
 

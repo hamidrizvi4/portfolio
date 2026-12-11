@@ -7,7 +7,7 @@ Portfolio for [Hamid Rizvi](https://linkedin.com/in/hamid-rizvi), AI Engineer (F
 ## What's on it
 
 - **LexTrack AI**, presented as experience: the one deployment with real users and an uptime bar.
-- **Three featured builds:** ResidenceOS, the Claude Support Triage Agent, and QuadTax.
+- **Three featured builds:** the Claude Support Triage Agent (public code and a real evaluation, so it leads), ResidenceOS, and QuadTax.
 - **Earlier work**, kept deliberately brief.
 - **An AI version of me** in the hero. You ask, it answers from a knowledge file compiled from my résumé and case studies, and says so when it doesn't know.
 

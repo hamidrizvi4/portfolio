@@ -13,24 +13,24 @@ import SectionHeader from './SectionHeader';
 
 const CAPABILITIES = [
   {
-    name: 'Discovery and scoping',
-    body: 'Find the real constraint before picking a model, then scope the narrowest version that proves it.',
+    name: 'Production AI systems',
+    body: 'RAG pipelines, model fallbacks, and eval-driven model selection, run in production against a cost and latency budget.',
     proof: { label: 'LexTrack AI', href: '/work/lextrack' },
   },
   {
-    name: 'Production AI systems',
-    body: 'RAG, tool-using and multi-agent systems, and document extraction, built so a model failure lands on a safe default, never on the user.',
+    name: 'Agents and evals',
+    body: 'Tool-calling and multi-agent systems, scored on hand-labeled evals with confidence intervals, including the results that argued against my own ideas.',
     proof: { label: 'Claude Support Triage Agent', href: '/work/triage' },
   },
   {
-    name: 'Guardrails and evals',
-    body: 'Hard walls where a wrong answer is expensive, and fixtures that measure every model swap.',
-    proof: { label: 'QuadTax', href: '/work/quadtax' },
+    name: 'Guardrails',
+    body: 'Model output treated as untrusted input: schema-bound proposals, human approval before anything changes, prompt-injection flags, and permissions the database enforces.',
+    proof: { label: 'ResidenceOS', href: '/work/residenceos' },
   },
   {
-    name: 'Integration and reliability',
-    body: 'Payments, auth, Row-Level Security, and webhooks, tested by breaking them on purpose.',
-    proof: { label: 'ResidenceOS', href: '/work/residenceos' },
+    name: 'Product engineering',
+    body: 'Scope the smallest version that ships, put it in front of real users, and let where they hesitate set the next cut.',
+    proof: { label: 'QuadTax', href: '/work/quadtax' },
   },
 ];
 

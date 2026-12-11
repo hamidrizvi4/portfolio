@@ -32,12 +32,28 @@ interface Prompt {
   fallback: string;
 }
 
+/** Why a reply failed, so the error card says what actually happened. */
+type FailReason = 'rate_limited' | 'unavailable' | 'network';
+
 interface Message {
   id: number;
   role: 'user' | 'model';
   text: string;
   kind?: 'error';
+  reason?: FailReason;
 }
+
+class ChatError extends Error {
+  constructor(readonly reason: FailReason) {
+    super(reason);
+  }
+}
+
+const FAIL_COPY: Record<FailReason, string> = {
+  rate_limited: 'This chat allows a few questions a minute, and that limit is reached. Try again in a minute, or',
+  unavailable: "The AI version of me isn't available right now. The case studies cover the same ground, or you can",
+  network: "That question didn't reach the server. Check your connection and try again, or",
+};
 
 type Phase = 'idle' | 'thinking' | 'speaking' | 'error';
 
@@ -61,14 +77,21 @@ async function* streamText(text: string, signal: AbortSignal) {
 
 /** Streams the reply from /api/chat. Throws on any non-200 or an empty reply. */
 async function* fetchAnswer(history: Pick<Message, 'role' | 'text'>[], fail: boolean, signal: AbortSignal) {
-  if (fail) throw new Error('simulated failure (dev panel)');
-  const res = await fetch('/api/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages: history }),
-    signal,
-  });
-  if (!res.ok || !res.body) throw new Error(`chat request failed: ${res.status}`);
+  if (fail) throw new ChatError('unavailable');
+  let res: Response;
+  try {
+    res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: history }),
+      signal,
+    });
+  } catch (err) {
+    if (signal.aborted) throw err;
+    throw new ChatError('network');
+  }
+  if (res.status === 429) throw new ChatError('rate_limited');
+  if (!res.ok || !res.body) throw new ChatError('unavailable');
 
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -82,7 +105,7 @@ async function* fetchAnswer(history: Pick<Message, 'role' | 'text'>[], fail: boo
       yield text;
     }
   }
-  if (!received) throw new Error('empty reply');
+  if (!received) throw new ChatError('unavailable');
 }
 
 // Minimal Web Speech API types (not in TypeScript's DOM lib).
@@ -215,14 +238,15 @@ export default function AskOrb({ prompts }: { prompts: Prompt[] }) {
 
     try {
       for await (const chunk of fetchAnswer(history, fail, ctrl.signal)) onChunk(chunk);
-    } catch {
+    } catch (err) {
       if (!ctrl.signal.aborted) {
+        const reason: FailReason = err instanceof ChatError ? err.reason : 'unavailable';
         if (prompt && modelId === null) {
           // A chip's pre-written answer, so the demo never looks broken.
           for await (const chunk of streamText(prompt.fallback, ctrl.signal)) onChunk(chunk);
         } else {
           setPhase('error');
-          setMessages((m) => [...m, { id: nextId(), role: 'model', text: '', kind: 'error' }]);
+          setMessages((m) => [...m, { id: nextId(), role: 'model', text: '', kind: 'error', reason }]);
           await delay(ERROR_RECOVERY_MS);
         }
       }
@@ -391,7 +415,7 @@ export default function AskOrb({ prompts }: { prompts: Prompt[] }) {
                     </p>
                   ) : m.kind === 'error' ? (
                     <p key={m.id} className="leading-relaxed text-beige">
-                      I&apos;m getting a lot of questions right now — try again in a minute, or{' '}
+                      {FAIL_COPY[m.reason ?? 'unavailable']}{' '}
                       <a href={`mailto:${profile.email}`} className="underline decoration-burgundy-bright underline-offset-4">
                         email me
                       </a>
@@ -421,7 +445,7 @@ export default function AskOrb({ prompts }: { prompts: Prompt[] }) {
       )}
 
       <p className="label mt-3 !text-[0.68rem] normal-case tracking-[0.02em]">
-        AI version of Hamid · trained on my work history · may be imperfect
+        AI version of Hamid · answers only from my résumé and case studies · can be wrong
       </p>
 
       {devEnabled && (

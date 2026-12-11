@@ -126,10 +126,10 @@ export const deepDives: DeepDive[] = [
     slug: 'lextrack',
     subtitle:
       'A zero-to-one restaurant reservation template inside a 1-click no-code platform, and the architecture decisions that cut onboarding from 30 minutes to 5.',
-    stack: ['TypeScript', 'RAG', 'Gemini', 'Prompt Engineering', 'Microservices'],
+    stack: ['TypeScript', 'RAG', 'LLM-as-judge evals', 'Gemini', 'GPT-4 and Claude', 'Open-weight models', 'Prompt Engineering'],
     myRole: [
       'I led the reservation template as the capstone PM, managing a team of 3 engineers and 1 designer while writing code alongside them. I owned the problem definition, ran 25+ customer interviews and the competitive analysis (Toast, Square, Lightspeed), made the architecture calls below, and carried the product from zero to 50+ active users in 8 weeks.',
-      'After the capstone shipped, LexTrack brought me back as an AI/ML Product Engineering intern. I now own the production side of the same system: RAG pipelines, model evaluation, and the cost and latency budget.',
+      'After the capstone shipped, LexTrack brought me back as an AI/ML Product Engineering intern on the production platform behind its B2B deployments: I built the eval framework that picked the production models, designed the 3-layer fallback architecture, and built and tuned the production RAG pipelines.',
     ],
     decisions: [
       {
@@ -141,7 +141,7 @@ export const deepDives: DeepDive[] = [
         call:
           'I split the architecture: deterministic rules generate every field that has a verifiable right answer, and Gemini handles only the genuinely ambiguous ones. One prompt, narrowly scoped, with rules as the safety net. The team pushed back on the extra surface area; the interview data settled it. Merchants distrusted "magic" they could not verify.',
         result:
-          'Response times landed at 1 to 2 seconds and LLM costs dropped 70% versus the all-LLM prototype, through prompt engineering, a caching strategy, and intelligent fallback. The hybrid split is now the template\'s standard architecture.',
+          'Response times landed at 1 to 2 seconds and LLM costs dropped 70% versus the all-LLM prototype, through prompt engineering, caching, and fallback logic. The hybrid split became the template\'s standard architecture.',
       },
       {
         title: 'One prompt, not a wizard',
@@ -157,27 +157,27 @@ export const deepDives: DeepDive[] = [
       {
         title: 'The LLM never blocks a critical path',
         setup:
-          'Once real merchants depended on the template, every Gemini timeout or rate-limit was a merchant staring at a spinner during their own setup, or worse, during service. Reliability stopped being an engineering metric and became the product.',
+          'Back as an intern, I worked on the platform behind LexTrack\'s B2B deployments. Every model timeout or rate limit there was a customer staring at a spinner. Reliability stopped being an engineering metric and became the product, and so did the inference bill.',
         tradeoff:
           'Guaranteeing uptime through fallbacks means sometimes serving a degraded answer: a cached response or a deterministic default instead of a fresh, tailored generation. The alternative, retrying until the model answers, protects output quality but converts every provider hiccup into user-visible downtime. You cannot have both; you have to pick which failure you would rather explain.',
         call:
-          'I would rather explain "the suggestion was generic" than "the app did not load." We built a 3-layer fallback (primary model, cached response, deterministic default) so the system always answers, and the LLM is never load-bearing for a critical path.',
+          'I would rather explain "the suggestion was generic" than "the app did not load." I designed a 3-layer fallback architecture in TypeScript (primary model, cached response, deterministic default) so the system always answers and the model is never load-bearing for a critical path. Model choice went through an eval framework I built: LLM-as-judge scoring plus deterministic precision and recall checks, run against frontier (GPT-4, Claude, Gemini), open-weight, and Chinese-lab models.',
         result:
-          '99.5% uptime across 50+ active restaurant partners. As an intern I extended the same philosophy to cost: model evaluation experiments across GPT-4, Claude, and Gemini set the performance and cost benchmarks that guided production model selection, cutting inference costs another 40% while holding sub-2s p95 latency.',
+          'The fallback cut inference cost 40% while holding sub-2s p95 latency and 99.5% uptime across B2B deployments. The eval results were adopted to select the production models on quality and cost. I also built and tuned the production RAG pipelines behind those deployments, grounding generated output in retrieved project context.',
       },
     ],
     outcomes: [
       { stat: '80%', label: 'Onboarding time cut (30 min to 5 min)' },
       { stat: '0 to 50+', label: 'Active users in 8 weeks, 85% weekly retention' },
-      { stat: '70%', label: 'LLM cost reduction (capstone architecture)' },
-      { stat: '40%', label: 'Further inference cost cut at sub-2s p95 (intern)' },
-      { stat: '99.5%', label: 'Production uptime across restaurant partners' },
+      { stat: '70%', label: 'LLM cost cut versus the all-LLM prototype (capstone)' },
+      { stat: '40%', label: 'Inference cost cut by the 3-layer fallback, at sub-2s p95 (intern)' },
+      { stat: '99.5%', label: 'Uptime across B2B deployments (intern)' },
       { stat: '$2M+', label: 'TAM sized from 25+ interviews and competitive analysis' },
     ],
     retro: [
       'Instrument the funnel before launch, not after. Our early retention picture came from surveys; product analytics arrived later than they should have. I would wire up event tracking on day one so "where do merchants stall?" is a query, not a guess.',
       'Validate willingness to pay, not just usability. 25+ interviews told us merchants loved the flow, but I anchored on the $2M TAM without enough pricing conversations. The number held up; my confidence in it should not have.',
-      'Build the eval harness before the model swap, not during. We compared GPT-4, Claude, and Gemini after the architecture was live. Writing the benchmark suite first would have made every later model decision a one-day experiment instead of a one-week one.',
+      'Build the eval harness before the first model decision, not after. In the capstone we compared models after the architecture was live; the eval framework I built as an intern should have existed from day one, so every model decision is a one-day experiment instead of a one-week argument.',
     ],
     cta: {
       type: 'demo',
@@ -193,7 +193,7 @@ export const deepDives: DeepDive[] = [
     slug: 'residenceos',
     subtitle:
       "Operations and compliance for NYC property managers, including the deadlines the city doesn't track. AI reads the paperwork, plain code computes the legal deadlines, and a human confirms everything.",
-    stack: ['Next.js', 'TypeScript', 'Supabase (Postgres, pgvector, RLS, Auth, Storage)', 'Stripe', 'Vercel', 'Vision + text model routing'],
+    stack: ['Next.js', 'TypeScript', 'Supabase (Postgres, pgvector, RLS, Auth, Storage)', 'Stripe', 'Vercel', 'Vision + text model routing', 'MCP server'],
     myRole: [
       'Solo build: product, engineering, security, and go-to-market. ResidenceOS is an all-in-one operations platform for small and mid-sized NYC property management firms, between 5 and 500 units, covering buildings, units, leases, maintenance, rent collection, communications, and reporting.',
       'Two things set it apart. It turns messy paperwork into tracked obligations: a manager uploads a scanned lease or inspection report, the system proposes structured fields, and nothing becomes official until a person confirms it. And it tracks the obligations the city doesn\'t: when an inspection report implies a recurring deadline with no city database behind it, ResidenceOS puts it on the portfolio compliance view with the date computed and the working shown.',
@@ -279,7 +279,7 @@ export const deepDives: DeepDive[] = [
         call:
           'I checked DOB\'s own schedule first. DOB assigns each community district a due year inside a rotating cycle, with a December 31 deadline, so two buildings inspected the same morning can be due three years apart.',
         result:
-          'The due date comes from a deterministic, versioned cycle table keyed on the building\'s district. The naive formula would have been wrong for most buildings.',
+          'The due date comes from a deterministic, versioned cycle table keyed on the building\'s district. The naive "inspection plus four years" formula gave the wrong legal deadline for 2 of 3 test buildings.',
       },
       {
         title: 'Remove the capability instead of detecting the injection',
@@ -348,6 +348,7 @@ export const deepDives: DeepDive[] = [
         title: 'Where it stands and what\'s next',
         items: [
           'A live demo on a synthetic portfolio, with real Stripe in test mode. No paying customers yet.',
+          'An MCP server gives agents access to the platform, alongside verified, replay-safe Stripe webhooks.',
           'Next: first firms onboarded with their own buildings, a verified sending domain for mail, and a custom domain.',
           'Later: a hybrid onboarding path once volume justifies removing the sales step.',
           'The product shows its own correction rates inside the app: how often a human edited an extraction, overrode a triage suggestion, or rewrote a draft. I would rather publish a number that can move than claim an accuracy figure.',
@@ -683,11 +684,11 @@ export const deepDives: DeepDive[] = [
   {
     slug: 'quadtax',
     subtitle:
-      'An AI tax compliance engine for 1.5 million international students, and why the most important architecture decision was where AI is not allowed to go.',
-    stack: ['Next.js', 'FastAPI', 'OpenAI Structured Outputs', 'Pydantic', 'Tesseract OCR'],
+      'An AI tax engine for the roughly 1.2 million F-1 and J-1 students who file US nonresident returns each year, and why the most important architecture decision was where AI is not allowed to go.',
+    stack: ['Next.js', 'FastAPI', 'Python', 'OpenAI Structured Outputs', 'Pydantic', 'Tesseract and pdfplumber OCR'],
     myRole: [
-      'Product lead on a three-person team. I scoped the zero-to-one opportunity, designed the hybrid architecture, built the deterministic tax engine and the OCR intake pipeline, and ran the beta. The calls documented below were mine to make and defend.',
-      'A three-person team with no external boss means you are your own stakeholders, and we treated that seriously. We killed scope creep in standing reviews: state returns, amended filings, and a dozen visa edge cases all got argued for and cut. We caught each other gold plating more than once, polish on screens no beta user had asked for, and pulled the time back into intake. And when two credible approaches collided, deterministic rules versus letting the model reason about brackets being the biggest, we made the case to each other with prototypes and picked a side rather than splitting the difference.',
+      'Tech and product lead on a three-person team. I scoped the zero-to-one opportunity, designed the hybrid architecture, built the deterministic tax engine and the OCR intake pipeline, and ran the beta. The calls documented below were mine to make and defend.',
+      'A three-person team with no external boss means you are your own stakeholders, and we treated that seriously. We killed scope creep in standing reviews: state returns, amended filings, and a dozen visa edge cases all got argued for and cut from the first release. We caught each other gold plating more than once, polish on screens no beta user had asked for, and pulled the time back into intake. And when two credible approaches collided, deterministic rules versus letting the model reason about brackets being the biggest, we made the case to each other with prototypes and picked a side rather than splitting the difference.',
     ],
     architecture: {
       person: 'Filer',
@@ -739,8 +740,8 @@ export const deepDives: DeepDive[] = [
           label: 'Filing package',
           decision: 3,
           title: '35 min → <10 min',
-          chips: ['1040-NR', '8843', '8833'],
-          note: 'Filing-ready PDFs. A 5-person beta drove two iteration cycles on intake.',
+          chips: ['1040-NR', '8843', '8833', '843 (FICA)', 'NY IT-203'],
+          note: 'Mail-ready federal and New York packets. Filing time is self-tested; a 5-person beta drove two iteration cycles on intake.',
         },
       ],
     },
@@ -768,24 +769,23 @@ export const deepDives: DeepDive[] = [
           '90% reduction in manual data entry, and total filing time from about 35 minutes to under 10 in self-testing. The structured-output contract meant OCR errors surfaced as "please confirm this field," never as a wrong number on a form.',
       },
       {
-        title: 'Three forms, five users, two iteration cycles',
+        title: 'Three forms for the season, New York next',
         setup:
           'The form universe for nonresidents is deep: federal returns, state returns, treaty attachments, amended filings. As a three-person team with one tax season to hit, building "complete" coverage meant shipping nothing by April.',
         tradeoff:
-          'Scoping to three federal forms (1040-NR, 8843, 8833) covers the core nonresident student case but turns away anyone needing state returns, which is most filers in most states. The alternative, broader coverage, meant missing the season entirely. A smaller product that exists beats a complete one that does not.',
+          'Scoping the first release to three federal forms (1040-NR, 8843, 8833) covers the core nonresident student case but turns away anyone needing a state return, which is most filers in most states. The alternative, broader coverage, meant missing the season entirely. A smaller product that exists beats a complete one that does not.',
         call:
           'Ship the three forms plus the FICA recovery module (the highest-value, most-ignored use case: identifying illegal withholding under IRC § 3121(b)(19)), then put the product in front of real filers immediately. A 5-person beta against live documents, watching where they hesitated rather than asking what they thought.',
         result:
-          'The beta surfaced intake friction I had been blind to as the builder and drove two major iteration cycles on the intake experience before any wider release. The scope cut is also the roadmap: state returns are next, sequenced by beta demand rather than by my guesses.',
+          'The beta surfaced intake friction I had been blind to as the builder and drove two major iteration cycles on the intake experience. The scope cut was also the roadmap: after the season, New York came first, as an IT-203 pipeline with New York\'s own residency test and the add-back of federal treaty income that New York does not honor. The engine now also covers Form 843 for the FICA refund, W-7, 6251, and 2210.',
       },
     ],
     outcomes: [
-      { stat: '<10 min', label: 'Filing time, down from 35 min of manual intake' },
+      { stat: '<10 min', label: 'Filing time in self-testing, down from 35 min of manual intake' },
       { stat: '90%', label: 'Reduction in manual data entry via OCR pipeline' },
-      { stat: '100%', label: 'Math accuracy, deterministic zone, by construction' },
-      { stat: '3', label: 'IRS forms generated as filing-ready PDFs (1040-NR, 8843, 8833)' },
-      { stat: '5-person', label: 'Beta that drove two major iteration cycles on intake' },
-      { stat: '1.5M', label: 'International students in the underserved market' },
+      { stat: '100%', label: 'Math accuracy by construction: the model never computes a figure' },
+      { stat: '66', label: 'Treaty countries, each verified against IRS Publication 901' },
+      { stat: 'Fed + NY', label: 'Mail-ready packets: 1040-NR with schedules, 8843, 8833, 843, and New York IT-203' },
     ],
     retro: [
       'Recruit beta users before building, not after. Our five testers arrived once the product worked end-to-end, which means the first two months of decisions were validated only against my own filing experience. Even three committed early users would have re-ordered our backlog.',
@@ -808,7 +808,7 @@ export const deepDives: DeepDive[] = [
       'An automated retail intelligence platform that collapsed a 4-hour Excel ritual into a 5-minute dashboard, and why the key architecture decision was letting Python do the math and Gemini do the thinking.',
     stack: ['Python', 'Pandas', 'Gemini', 'Streamlit', 'Plotly', 'Scikit-learn'],
     myRole: [
-      'Solo developer and product owner. I scoped the feature set, built the full stack (Python data pipeline, Gemini integration, Streamlit front end), and ran it against a real 110K+ transaction dataset to validate the output before treating any of the metrics as real.',
+      'Solo developer and product owner. I scoped the feature set, built the full stack (Python data pipeline, Gemini integration, Streamlit front end), and ran it against the public Olist e-commerce dataset (110K+ orders, 96K+ customers) to validate the output before treating any of the metrics as real. It is a personal project on public data, not a client engagement.',
     ],
     architecture: {
       person: 'Exec',
@@ -905,6 +905,7 @@ export const deepDives: DeepDive[] = [
       type: 'github',
       label: 'Check out the GitHub repo',
       href: 'https://github.com/hamidrizvi4/Purchase-Analytics-AI',
+      more: [{ label: 'Live demo on Streamlit', href: 'https://analyticsai.streamlit.app/' }],
     },
   },
 
@@ -1009,9 +1010,9 @@ export const deepDives: DeepDive[] = [
     ],
     outcomes: [
       { stat: '11', label: 'Languages supported via dedicated extraction parsers' },
-      { stat: '100%', label: 'Answers include cited file references, no exceptions' },
+      { stat: '100%', label: 'Answers carry file references, enforced by the prompt format and the validator, not measured' },
       { stat: '<1s', label: 'Subsequent query latency on cached repositories' },
-      { stat: '0', label: 'Hallucinated file paths returned; validation layer enforces this' },
+      { stat: '0', label: 'Invented file paths returned, by construction: the validator blocks any path missing from the repo' },
     ],
     retro: [
       'I built the extraction engine before validating that users found the Q&A answers useful. The right sequence is: get one user to ask ten real questions about a codebase they know, evaluate whether the answers save them time, then build the infrastructure that enables that experience at scale. I did it backwards.',
@@ -1031,10 +1032,10 @@ export const deepDives: DeepDive[] = [
   {
     slug: 'equiply',
     subtitle:
-      'A hiring-tournament brief asked for two enriched CSV columns. We shipped a client-side data pipeline and a full asset-intelligence dashboard, and still exported the exact clean CSV the minimum tier asked for.',
+      'A hiring-tournament brief asked for two enriched CSV columns. I shipped a client-side data pipeline and a full asset-intelligence dashboard, solo, and still exported the exact clean CSV the minimum tier asked for.',
     stack: ['React', 'Vite', 'Tailwind CSS', 'PapaParse', 'Custom SVG charts'],
     myRole: [
-      'An Optimal Tier submission to Equiply\'s hiring tournament. We treated the deliberately underspecified brief as a product exercise rather than a data-cleaning task: decide what the end user of this data actually needs, build the smallest version of that, and still hand back the exact artifact the minimum tier required.',
+      'A solo Optimal Tier submission to Equiply\'s hiring tournament. I treated the deliberately underspecified brief as a product exercise rather than a data-cleaning task: decide what the end user of this data actually needs, build the smallest version of that, and still hand back the exact artifact the minimum tier required.',
     ],
     architecture: {
       person: 'Operations team',
@@ -1122,11 +1123,10 @@ export const deepDives: DeepDive[] = [
       { stat: '478', label: 'Units flagged critical for replacement planning' },
       { stat: '52%', label: 'Serials parsed with high confidence, rest flagged for audit' },
       { stat: '100%', label: 'Client-side, equipment data never leaves the browser' },
-      { stat: '0', label: 'External APIs or charting libraries used' },
     ],
     retro: [
       'Calibrate the confidence scores against a hand-labeled sample. 52% high confidence is the heuristic grading its own homework; verifying even 50 rows by hand would turn that into a measured precision number, and probably move it.',
-      'The lifespan thresholds behind Good, Warning, and Critical came from our own research, not from a hospital biomedical team. Before anyone plans a replacement budget on this dashboard, those thresholds need validation from the people who actually maintain the machines.',
+      'The lifespan thresholds behind Good, Warning, and Critical came from my own research, not from a hospital biomedical team. Before anyone plans a replacement budget on this dashboard, those thresholds need validation from the people who actually maintain the machines.',
       'No real operations user ever navigated the dashboard. The KPI hierarchy reflects my read of the brief, and the first session with an actual equipment manager would almost certainly reorder it.',
     ],
     cta: {

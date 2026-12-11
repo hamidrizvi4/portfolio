@@ -75,12 +75,12 @@ export default function LexTrackDiagram() {
               ))}
             </ol>
             <p className="mt-2 text-sm text-camel">
-              A timeout or rate limit falls through to the next layer, so the model never blocks a merchant. 99.5%
-              uptime.
+              A timeout or rate limit falls through to the next layer, so the model never blocks a user. 40% lower
+              inference cost at sub-2s p95, 99.5% uptime across B2B deployments.
             </p>
             <p className="mt-3 border-t border-rule pt-3 text-sm text-camel">
-              Evals across GPT-4, Claude, and Gemini picked the production model: 40% lower inference cost at sub-2s
-              p95.
+              An eval framework (LLM-as-judge plus deterministic precision and recall checks) benchmarked frontier,
+              open-weight, and Chinese-lab models and picked the production models on quality and cost.
             </p>
           </div>
         </Node>
