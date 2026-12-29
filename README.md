@@ -9,7 +9,8 @@ Portfolio for [Hamid Rizvi](https://linkedin.com/in/hamid-rizvi), AI Engineer (F
 - **LexTrack AI**, presented as experience: the one deployment with real users and an uptime bar.
 - **Three featured builds:** the Claude Support Triage Agent (public code and a real evaluation, so it leads), ResidenceOS, and QuadTax.
 - **Earlier work**, kept deliberately brief.
-- **An AI version of me** in the hero. You ask, it answers from a knowledge file compiled from my résumé and case studies, and says so when it doesn't know.
+- **An opening** where my avatar follows your cursor, and scrolling zooms into its laptop for a short intro.
+- **An AI version of me** in the bottom-right corner of every page. You ask, it answers from a knowledge file compiled from my résumé and case studies, and says so when it doesn't know.
 
 ## Stack
 
@@ -27,7 +28,7 @@ Everything except the chat works without a key.
 
 | Variable | Needed for | Notes |
 | --- | --- | --- |
-| `GOOGLE_AI_API_KEY` | The hero chat | Server-only. Never prefix with `NEXT_PUBLIC_`. |
+| `GOOGLE_AI_API_KEY` | The chat | Server-only. Never prefix with `NEXT_PUBLIC_`. |
 | `GOOGLE_AI_MODEL` | Optional | Defaults to the model in `app/api/chat/route.ts`. |
 | `NEXT_PUBLIC_SITE_URL` | Optional | Canonical origin for Open Graph, sitemap and robots. Defaults to `https://hamidrizvi.vercel.app`. |
 
@@ -37,7 +38,7 @@ Everything except the chat works without a key.
 
 ```
 app/
-  page.tsx                 home: hero + chat, experience, selected work, off duty
+  page.tsx                 home: hero, experience, selected work, off duty
   work/[slug]/page.tsx     one case study
   about/ contact/          the other pages
   api/chat/route.ts        streaming chat: rate limit → validate → model → plain text
@@ -50,8 +51,9 @@ lib/
 components/
   home/                    homepage sections
   work/                    case-study diagrams
-  site/                    header, preloader, contact form, cursor
+  site/                    header, preloader, docked chat, contact form, cursor
 public/
+  hero/                    the avatar still and its 25 head-turn frames
   work/<slug>/             case-study screenshots
   photos/                  street photography
 ```

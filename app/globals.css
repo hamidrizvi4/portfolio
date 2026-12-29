@@ -155,6 +155,45 @@ html.has-custom-cursor [data-cursor] * {
   cursor: none;
 }
 
+/* The white hero flips the header to dark-on-light. Only the channels change,
+   so every Tailwind color utility inside follows. */
+[data-tone='light'] {
+  --ink-rgb: 255 255 255;
+  --beige-rgb: 10 9 8;
+  --camel-rgb: 96 78 58;
+  --rule: rgb(10 9 8 / 0.14);
+}
+
+/* The glass bubble that opens the menu over the hero. */
+.bubble {
+  background:
+    radial-gradient(38% 26% at 34% 24%, #fff 20%, transparent),
+    radial-gradient(46% 24% at 60% 84%, rgb(255 255 255 / 0.95), transparent),
+    radial-gradient(circle at 46% 44%, rgb(236 238 241) 30%, rgb(206 209 215) 58%, rgb(160 164 172) 71%);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(110 114 122 / 0.7),
+    0 3px 8px rgb(10 9 8 / 0.16);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .bubble {
+    transform: scale(1.08);
+  }
+}
+.group:active .bubble {
+  transform: scale(0.95);
+}
+
+/* The laptop screen the hero zooms into (HeroSection.tsx): paper with the
+   burgundy and camel let down to a blush. */
+.hero-screen {
+  background:
+    radial-gradient(90% 80% at 0% 0%, #f9dfe4, transparent 70%),
+    radial-gradient(80% 90% at 100% 10%, #e9e2f4, transparent 70%),
+    radial-gradient(90% 80% at 70% 100%, #f8ecdc, transparent 70%),
+    #fbf7f4;
+}
+
 /* AskOrb "listening" ripple rings. Frozen and faint when motion is paused. */
 @keyframes orb-ripple {
   from {
@@ -175,10 +214,36 @@ html[data-motion-paused] .orb-ripple {
   transform: scale(1.12);
 }
 
+/* The chat panel opens out of the orb's corner; its contents follow a beat later. */
+@keyframes ask-panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+.ask-panel {
+  transform-origin: calc(100% - 3rem) calc(100% - 3rem);
+  animation: ask-panel-in 280ms var(--ease-out);
+}
+@keyframes ask-body-in {
+  from {
+    opacity: 0;
+  }
+}
+.ask-body {
+  animation: ask-body-in 240ms var(--ease-out) 90ms backwards;
+}
+
 /* The inline script in app/layout.tsx sets this before first paint on
    repeat visits and under reduced motion, so the preloader never flashes. */
 html[data-skip-preloader] .preloader {
   display: none;
+}
+/* --hole grows from the ring outward; at 0 the page is fully covered. */
+.preloader {
+  --hole: 0px;
+  -webkit-mask-image: radial-gradient(circle, transparent calc(var(--hole) - 1px), #000 var(--hole));
+  mask-image: radial-gradient(circle, transparent calc(var(--hole) - 1px), #000 var(--hole));
 }
 
 @media (prefers-reduced-motion: reduce) {

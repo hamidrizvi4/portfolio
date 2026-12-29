@@ -4,6 +4,8 @@ import Preloader, { PRELOADER_GATE } from '@/components/site/Preloader';
 import Header from '@/components/site/Header';
 import FooterCTA from '@/components/site/FooterCTA';
 import Cursor from '@/components/site/Cursor';
+import AskOrb from '@/components/site/AskOrb';
+import { suggestedQuestions } from '@/lib/knowledge';
 import 'lenis/dist/lenis.css';
 import './globals.css';
 
@@ -51,6 +53,13 @@ export const viewport: Viewport = {
   themeColor: '#0a0908',
 };
 
+// Read on the server, so only the chips and their fallback answers reach the browser.
+const prompts = suggestedQuestions();
+// Pages are prerendered, so a knowledge-file edit that breaks the chips fails the build.
+if (prompts.length === 0) {
+  throw new Error('lib/hamid-knowledge.md: "## Suggested questions" parsed to zero prompts');
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -62,6 +71,9 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PRELOADER_GATE }} />
+        <noscript>
+          <style>{'.preloader{display:none}'}</style>
+        </noscript>
       </head>
       <body className="bg-ink text-beige">
         <a href="#main" className="skip-link">
@@ -72,6 +84,7 @@ export default function RootLayout({
           <Header />
           <main id="main">{children}</main>
           <FooterCTA />
+          <AskOrb prompts={prompts} />
           <Cursor />
         </Providers>
       </body>

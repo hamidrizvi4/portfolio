@@ -5,9 +5,11 @@
  *
  * Wordmark · live NYC time · nav + "Get in touch" pill. Hides on scroll
  * down, returns on scroll up (and whenever it receives keyboard focus).
- * Below md, a Menu button opens a full-screen overlay; while it is open
- * the page content is marked `inert`, which keeps keyboard focus in the
- * menu without a hand-rolled focus trap.
+ * Over the white hero it reduces to the wordmark and a glass bubble that
+ * opens the menu; past the hero the full row returns.
+ * The menu (from the bubble, or the Menu button below md) is a full-screen
+ * overlay; while it is open the page content is marked `inert`, which keeps
+ * keyboard focus in the menu without a hand-rolled focus trap.
  */
 
 import Link from 'next/link';
@@ -16,10 +18,11 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import { useLenis } from 'lenis/react';
 import { profile } from '@/lib/personal-data';
+import { heroLight } from '@/lib/hero-state';
 import { NAV, SOCIALS, useNycTime } from '@/lib/site';
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
-const INERT_WHEN_MENU_OPEN = ['main', 'site-footer'];
+const INERT_WHEN_MENU_OPEN = ['main', 'site-footer', 'ask-orb'];
 
 export default function Header() {
   const pathname = usePathname();
@@ -28,6 +31,8 @@ export default function Header() {
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  // Starts true on the home page so the first paint already matches the white hero.
+  const [overHero, setOverHero] = useState(pathname === '/');
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
 
@@ -37,6 +42,8 @@ export default function Header() {
     setHidden(y > prev && y > 160);
     setScrolled(y > 8);
   });
+
+  useMotionValueEvent(heroLight, 'change', (light) => setOverHero(!!light));
 
   // Close on navigation.
   useEffect(() => setOpen(false), [pathname]);
@@ -60,28 +67,38 @@ export default function Header() {
     };
   }, [open, lenis]);
 
+  const light = overHero && !open;
+  const compact = overHero || open;
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname?.startsWith(href));
 
   return (
     <>
       <motion.header
+        data-tone={light ? 'light' : undefined}
         className={`fixed inset-x-0 top-0 z-50 transition-colors duration-base ${
-          scrolled || open ? 'bg-ink/85 backdrop-blur-md' : 'bg-transparent'
+          !light && (scrolled || open) ? 'bg-ink/85 backdrop-blur-md' : 'bg-transparent'
         }`}
         animate={{ y: hidden && !open ? '-100%' : '0%' }}
         transition={{ duration: 0.32, ease: EASE_OUT }}
         onFocusCapture={() => setHidden(false)}
       >
-        <div className="container-site grid h-[var(--header-h)] grid-cols-[1fr_auto] items-center lg:grid-cols-[1fr_auto_1fr]">
+        <div
+          className={`container-site grid h-[var(--header-h)] grid-cols-[1fr_auto] items-center ${
+            compact ? 'max-w-none' : 'lg:grid-cols-[1fr_auto_1fr]'
+          }`}
+        >
           <Link href="/" className="label justify-self-start !text-beige" aria-label="Hamid Rizvi, home">
             Hamid Rizvi
           </Link>
 
-          <p className="label hidden lg:block" aria-label={time ? `New York, ${time}` : 'New York'}>
+          <p className={`label hidden ${compact ? '' : 'lg:block'}`} aria-label={time ? `New York, ${time}` : 'New York'}>
             New York, NY · <span className="tabular-nums">{time ?? '--:--'}</span>
           </p>
 
-          <nav aria-label="Primary" className="hidden items-center justify-self-end gap-8 md:flex">
+          <nav
+            aria-label="Primary"
+            className={`hidden items-center justify-self-end gap-8 ${compact ? '' : 'md:flex'}`}
+          >
             {NAV.slice(1).map((item) => (
               <Link
                 key={item.href}
@@ -103,11 +120,14 @@ export default function Header() {
           <button
             ref={menuButtonRef}
             type="button"
-            className="label justify-self-end !text-beige md:hidden"
+            className={`label justify-self-end !text-beige ${compact ? '' : 'md:hidden'} ${
+              light ? 'group -mr-2 flex flex-col items-center gap-1 p-2 !text-[0.6875rem] !tracking-[0.06em]' : ''
+            }`}
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((o) => !o)}
           >
+            {light && <span aria-hidden="true" className="bubble h-9 w-9 rounded-full" />}
             {open ? 'Close' : 'Menu'}
           </button>
         </div>
@@ -120,7 +140,7 @@ export default function Header() {
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-ink pb-8 pt-[calc(var(--header-h)+2rem)] md:hidden"
+            className="fixed inset-0 z-40 flex flex-col justify-between bg-ink pb-8 pt-[calc(var(--header-h)+2rem)]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

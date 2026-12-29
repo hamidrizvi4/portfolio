@@ -94,7 +94,8 @@ export default function FooterCTA() {
           ))}
         </div>
 
-        <div className="mt-section flex flex-wrap items-center justify-between gap-4 border-t border-rule py-5">
+        {/* pb on phones: keeps this row clear of the docked orb at the end of the page. */}
+        <div className="mt-section flex flex-wrap items-center justify-between gap-4 border-t border-rule pb-20 pt-5 md:pb-5">
           <span className="label">New York, NY</span>
           <span className="label tabular-nums">{time ?? '--:--'}</span>
           <button type="button" onClick={toTop} className="label hover:!text-beige">

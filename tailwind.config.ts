@@ -9,6 +9,8 @@ const config: Config = {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // Room for the hero's copy beside the avatar, whatever the screen's size.
+      screens: { wide: { raw: '(min-aspect-ratio: 5/4)' } },
       colors: {
         ink: { DEFAULT: channel('ink'), 2: channel('ink-2'), 3: channel('ink-3') },
         rule: 'var(--rule)',

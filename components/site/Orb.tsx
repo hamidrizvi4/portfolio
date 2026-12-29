@@ -170,7 +170,9 @@ export default function Orb({
   }, [still, state]);
 
   return (
-    <div ref={rootRef} className={`relative aspect-square ${className}`} aria-hidden="true">
+    // A size container: blur and glow are in cqi (1% of the orb's width), so the
+    // docked orb and the open one look like the same object at two sizes.
+    <div ref={rootRef} className={`relative aspect-square [container-type:inline-size] ${className}`} aria-hidden="true">
       {state === 'listening' && (
         <>
           <span className="orb-ripple absolute inset-0 rounded-full border border-beige/30" />
@@ -181,7 +183,7 @@ export default function Orb({
       <div
         ref={sphereRef}
         className="absolute inset-0 rounded-full will-change-transform"
-        style={{ boxShadow: '0 0 90px 6px rgb(var(--burgundy-rgb) / 0.45)' }}
+        style={{ boxShadow: '0 0 25cqi 1.7cqi rgb(var(--burgundy-rgb) / 0.45)' }}
       >
         {/* Circular mask. The -webkit-mask keeps Safari clipping blurred, transformed children. */}
         <div
@@ -206,7 +208,7 @@ export default function Orb({
                   top: `${((1 - b.size) / 2) * 100}%`,
                   background: `radial-gradient(circle, ${b.color} 0%, transparent 68%)`,
                   opacity: b.opacity,
-                  filter: 'blur(24px)',
+                  filter: 'blur(6.7cqi)',
                   mixBlendMode: 'screen',
                 }}
               />
@@ -218,7 +220,7 @@ export default function Orb({
             className="absolute inset-0 rounded-full"
             style={{
               background: 'radial-gradient(circle at 32% 24%, rgb(var(--beige-rgb) / 0.2), transparent 36%)',
-              boxShadow: 'inset 0 0 0 1px rgb(var(--beige-rgb) / 0.14), inset 0 -24px 48px rgb(var(--ink-rgb) / 0.5)',
+              boxShadow: 'inset 0 0 0 1px rgb(var(--beige-rgb) / 0.14), inset 0 -6.7cqi 13cqi rgb(var(--ink-rgb) / 0.5)',
             }}
           />
         </div>

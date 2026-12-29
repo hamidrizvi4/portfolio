@@ -1,8 +1,8 @@
 /**
  * app/page.tsx
  *
- * Home. Order follows the FDE "depth over volume" structure: the hero and
- * AskOrb, what I work with, Experience (LexTrack, the one deployment with
+ * Home. Order follows the FDE "depth over volume" structure: the hero (which
+ * zooms into its laptop for a short intro), what I work with, Experience (LexTrack, the one deployment with
  * real users), the three featured projects, earlier work in a quieter list,
  * then detail shots, the statement, measured impact, capabilities with
  * proof links, and off-duty.

@@ -12,6 +12,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { heroLight } from '@/lib/hero-state';
 
 const SIZE = 76;
 const DOT = 8;
@@ -20,6 +21,7 @@ export default function Cursor() {
   const [enabled, setEnabled] = useState(false);
   const [label, setLabel] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
+  const [onLight, setOnLight] = useState(false);
   const x = useMotionValue(-SIZE);
   const y = useMotionValue(-SIZE);
   const springX = useSpring(x, { stiffness: 700, damping: 45, mass: 0.4 });
@@ -42,7 +44,9 @@ export default function Cursor() {
       x.set(e.clientX);
       y.set(e.clientY);
       setVisible(true);
-      const target = (e.target as Element | null)?.closest?.('[data-cursor]');
+      const el = e.target as Element | null;
+      setOnLight(!!heroLight.get() && !!el?.closest?.('#hero, header'));
+      const target = el?.closest?.('[data-cursor]');
       setLabel(target?.getAttribute('data-cursor') ?? null);
     };
     const hide = () => setVisible(false);
@@ -65,7 +69,7 @@ export default function Cursor() {
       style={{ x: springX, y: springY }}
     >
       <motion.div
-        className="grid place-items-center rounded-full bg-beige text-ink"
+        className={`grid place-items-center rounded-full transition-colors duration-fast ${onLight ? 'bg-ink text-beige' : 'bg-beige text-ink'}`}
         style={{ width: SIZE, height: SIZE, x: '-50%', y: '-50%' }}
         initial={false}
         animate={{ scale: label ? 1 : DOT / SIZE, opacity: visible ? 1 : 0 }}

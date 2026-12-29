@@ -3,8 +3,12 @@
 /**
  * AskOrb.tsx
  *
- * The hero chatbot: orb, input (with optional voice), suggested-question
- * chips, and a glass answer card that streams the reply.
+ * The AI version of Hamid, docked in the bottom-right corner of every page.
+ * Closed, it is just the orb. Clicking it opens a panel in the same corner:
+ * the orb grows and moves to the top, above the suggested-question chips (or
+ * the conversation) and the input, with optional voice. X or Escape closes it.
+ * It lives in the root layout, so a conversation survives both closing the
+ * panel and moving between pages.
  *
  * Answers stream from /api/chat as plain text. If the request fails before
  * any text arrives, a clicked chip streams its pre-written answer from the
@@ -15,16 +19,17 @@
  * (typing or voice) > idle. A dev panel (development, or any URL with
  * ?orb-dev) can force each state for review.
  *
- * Conversation mode: once there are messages, the orb shrinks (a FLIP layout
- * animation, transforms only) and the chips collapse to one scrolling row,
- * so the answer card fits inside the hero instead of pushing it taller.
+ * The orb is one element throughout; its three sizes (docked, open, and
+ * smaller once there are messages) are joined by a FLIP layout animation,
+ * transforms only. The open panel has a fixed height, so a streaming answer
+ * scrolls inside it instead of moving the orb.
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { useLenis } from 'lenis/react';
-import { ArrowUp, Mic } from 'lucide-react';
+import { motion, useMotionValueEvent } from 'framer-motion';
+import { ArrowUp, Mic, X } from 'lucide-react';
 import Orb, { type OrbState } from './Orb';
+import { heroLight } from '@/lib/hero-state';
 import { profile } from '@/lib/personal-data';
 
 interface Prompt {
@@ -133,6 +138,8 @@ const ORB_STATES: OrbState[] = ['idle', 'listening', 'thinking', 'speaking', 'er
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 export default function AskOrb({ prompts }: { prompts: Prompt[] }) {
+  const [open, setOpen] = useState(false);
+  const [overHero, setOverHero] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [phase, setPhase] = useState<Phase>('idle');
   const [input, setInput] = useState('');
@@ -153,8 +160,23 @@ export default function AskOrb({ prompts }: { prompts: Prompt[] }) {
   const voiceRef = useRef<SpeechRec | null>(null);
   const failNextRef = useRef(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
   const sendRef = useRef<(text: string, prompt?: Prompt) => void>(() => {});
-  const lenis = useLenis();
+
+  useMotionValueEvent(heroLight, 'change', (light) => setOverHero(!!light));
+
+  const openPanel = () => {
+    setOpen(true);
+    // Not on touch: the keyboard would cover the suggested questions.
+    if (window.matchMedia('(pointer: fine)').matches) requestAnimationFrame(() => inputRef.current?.focus());
+  };
+  const closePanel = () => {
+    voiceRef.current?.stop();
+    setFocused(false);
+    setOpen(false);
+    requestAnimationFrame(() => launcherRef.current?.focus());
+  };
 
   useEffect(() => {
     setMicSupported(!!speechCtor());
@@ -173,20 +195,7 @@ export default function AskOrb({ prompts }: { prompts: Prompt[] }) {
   useEffect(() => {
     const card = cardRef.current;
     if (card) card.scrollTop = card.scrollHeight;
-  }, [messages]);
-
-  // When an answer starts (phones), scroll so the card will fit on screen once it
-  // reaches its max height, leaving the input above it in view.
-  useEffect(() => {
-    const card = cardRef.current;
-    if (phase !== 'speaking' || !card) return;
-    const maxHeight = parseFloat(getComputedStyle(card).maxHeight) || card.offsetHeight;
-    const overflow = card.getBoundingClientRect().top + maxHeight + 16 - window.innerHeight;
-    if (overflow > 0) {
-      if (lenis) lenis.scrollTo(window.scrollY + overflow);
-      else window.scrollBy({ top: overflow });
-    }
-  }, [phase, lenis]);
+  }, [messages, open]);
 
   const nextId = () => ++idRef.current;
 
@@ -313,143 +322,215 @@ export default function AskOrb({ prompts }: { prompts: Prompt[] }) {
   const conversing = messages.length > 0;
 
   return (
-    <div className="flex flex-col items-stretch">
+    // layoutRoot: this box is fixed, so the orb's layout animation must ignore page scroll.
+    <motion.aside
+      layoutRoot
+      id="ask-orb"
+      aria-label="Ask the AI version of Hamid"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) closePanel();
+      }}
+      className={`fixed z-30 ${
+        open
+          ? 'bottom-3 right-3 flex h-[min(37rem,calc(100svh-var(--header-h)-1rem))] w-[min(25rem,calc(100vw-1.5rem))] flex-col md:bottom-6 md:right-6'
+          : 'bottom-9 right-5 md:right-[max(var(--gutter),2rem)]'
+      }`}
+    >
+      {open && (
+        <div
+          aria-hidden="true"
+          className="ask-panel absolute inset-0 rounded-[1.75rem] border border-rule bg-ink-2 shadow-[0_24px_80px_-12px_rgb(10_9_8/0.55)]"
+        />
+      )}
+
       <motion.div
         layout
-        transition={{ duration: 0.6, ease: EASE_OUT }}
-        className={`mx-auto ${
-          conversing
-            ? 'w-[clamp(96px,min(28vw,14svh),140px)] md:w-[clamp(120px,min(14vw,18svh),200px)]'
-            : 'w-[clamp(120px,min(42vw,24svh),200px)] md:w-[clamp(180px,min(26vw,34svh),360px)]'
+        transition={{ duration: 0.5, ease: EASE_OUT }}
+        className={`relative shrink-0 ${
+          open
+            ? conversing
+              ? 'mx-auto mt-5 w-20'
+              : 'mx-auto mt-9 w-[min(11rem,24svh)]'
+            : 'group w-[3.75rem] md:w-[4.75rem]'
         }`}
       >
-        <Orb state={orbState} amplitude={orbAmplitude} className="w-full" />
+        <div
+          className={
+            open
+              ? ''
+              : 'transition-transform duration-fast ease-out group-active:scale-95 [@media(hover:hover)]:group-hover:scale-105'
+          }
+        >
+          <Orb state={orbState} amplitude={orbAmplitude} className="w-full" />
+        </div>
+        {!open && (
+          <button
+            ref={launcherRef}
+            type="button"
+            onClick={openPanel}
+            aria-expanded={false}
+            className="absolute -inset-1 rounded-full focus-visible:rounded-full"
+          >
+            {/* Always shown over the hero; elsewhere on hover or focus, so it never sits on content. */}
+            <span
+              className={`pointer-events-none absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-2 py-0.5 text-[0.75rem] leading-tight text-ink transition-opacity duration-fast group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100 ${
+                overHero ? '' : 'opacity-0'
+              }`}
+            >
+              ask me anything
+            </span>
+          </button>
+        )}
       </motion.div>
       <p className="sr-only" role="status">
         {status}
       </p>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(input);
-        }}
-        className="mt-6 flex items-center gap-1.5 rounded-full border border-rule bg-ink-2/60 py-1.5 pl-5 pr-1.5 transition-colors duration-fast focus-within:border-camel"
-      >
-        <label htmlFor="ask-orb-input" className="sr-only">
-          Ask the AI version of Hamid a question
-        </label>
-        <input
-          id="ask-orb-input"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          maxLength={MAX_CHARS}
-          autoComplete="off"
-          placeholder="Ask me anything"
-          className="min-w-0 flex-1 bg-transparent py-1.5 text-base text-beige placeholder:text-camel focus:outline-none"
-        />
-        {micSupported && (
-          <button
-            type="button"
-            onClick={toggleVoice}
-            disabled={busy}
-            aria-pressed={voiceOn}
-            aria-label={voiceOn ? 'Stop voice input' : 'Ask by voice'}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-camel transition-colors duration-fast hover:text-beige disabled:opacity-40 aria-pressed:bg-burgundy aria-pressed:text-beige"
-          >
-            <Mic size={18} aria-hidden="true" />
-          </button>
-        )}
-        <button
-          type="submit"
-          disabled={!input.trim() || busy}
-          aria-label="Send question"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-beige text-ink transition-opacity duration-fast disabled:opacity-40"
-        >
-          <ArrowUp size={18} aria-hidden="true" />
-        </button>
-      </form>
-
-      {/* One scrolling row on phones and during a conversation (saves hero height); wrapped otherwise. */}
-      <div
-        data-lenis-prevent
-        className={`-mx-gutter mt-3 flex gap-2 overflow-x-auto px-gutter pb-1 [scrollbar-width:none] md:mx-0 md:px-0 ${
-          conversing ? '' : 'md:flex-wrap md:overflow-visible'
-        }`}
-      >
-        {prompts.map((p) => (
-          <button
-            key={p.question}
-            type="button"
-            disabled={busy}
-            onClick={() => send(p.question, p)}
-            className="shrink-0 rounded-full border border-rule px-3.5 py-1.5 text-sm text-camel transition-colors duration-fast hover:border-camel hover:text-beige disabled:opacity-50"
-          >
-            {p.question}
-          </button>
-        ))}
-      </div>
-
-      {messages.length > 0 && (
-        <div
-          ref={cardRef}
-          data-lenis-prevent
-          aria-live="polite"
-          aria-busy={phase === 'thinking' || phase === 'speaking'}
-          className="mt-4 max-h-[44svh] overflow-y-auto rounded-2xl border border-rule bg-ink-2/70 p-5 backdrop-blur-[16px] md:max-h-[min(36svh,24rem)]"
-        >
-          {hiddenCount > 0 && (
-            <button type="button" onClick={() => setShowOlder(true)} className="label mb-4 hover:!text-beige">
-              [ Show {hiddenCount} earlier {hiddenCount === 1 ? 'question' : 'questions'} ]
-            </button>
+      {open && (
+        <div className="ask-body relative flex min-h-0 flex-1 flex-col px-4 pb-4">
+          {conversing ? (
+            <div
+              ref={cardRef}
+              data-lenis-prevent
+              tabIndex={0}
+              role="log"
+              aria-label="Conversation"
+              aria-live="polite"
+              aria-busy={phase === 'thinking' || phase === 'speaking'}
+              className="mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1"
+            >
+              {hiddenCount > 0 && (
+                <button type="button" onClick={() => setShowOlder(true)} className="label mb-4 hover:!text-beige">
+                  [ Show {hiddenCount} earlier {hiddenCount === 1 ? 'question' : 'questions'} ]
+                </button>
+              )}
+              <ol className="flex flex-col gap-5">
+                {exchanges.slice(hiddenCount).map((exchange) => (
+                  <li key={exchange[0].id} className="flex flex-col gap-2">
+                    {exchange.map((m) =>
+                      m.role === 'user' ? (
+                        <p key={m.id} className="text-sm italic text-camel">
+                          {m.text}
+                        </p>
+                      ) : m.kind === 'error' ? (
+                        <p key={m.id} className="leading-relaxed text-beige">
+                          {FAIL_COPY[m.reason ?? 'unavailable']}{' '}
+                          <a
+                            href={`mailto:${profile.email}`}
+                            className="underline decoration-burgundy-bright underline-offset-4"
+                          >
+                            email me
+                          </a>
+                          .
+                        </p>
+                      ) : (
+                        <p key={m.id} className="whitespace-pre-line leading-relaxed text-beige">
+                          {m.text}
+                          {phase === 'speaking' && m === lastMessage && (
+                            <span
+                              aria-hidden="true"
+                              className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-burgundy-bright"
+                            />
+                          )}
+                        </p>
+                      ),
+                    )}
+                  </li>
+                ))}
+              </ol>
+              {phase === 'thinking' && (
+                <p className="label mt-4" aria-hidden="true">
+                  [ Thinking ]
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="flex-1" />
           )}
-          <ol className="flex flex-col gap-5">
-            {exchanges.slice(hiddenCount).map((exchange) => (
-              <li key={exchange[0].id} className="flex flex-col gap-2">
-                {exchange.map((m) =>
-                  m.role === 'user' ? (
-                    <p key={m.id} className="text-sm italic text-camel">
-                      {m.text}
-                    </p>
-                  ) : m.kind === 'error' ? (
-                    <p key={m.id} className="leading-relaxed text-beige">
-                      {FAIL_COPY[m.reason ?? 'unavailable']}{' '}
-                      <a href={`mailto:${profile.email}`} className="underline decoration-burgundy-bright underline-offset-4">
-                        email me
-                      </a>
-                      .
-                    </p>
-                  ) : (
-                    <p key={m.id} className="whitespace-pre-line leading-relaxed text-beige">
-                      {m.text}
-                      {phase === 'speaking' && m === lastMessage && (
-                        <span
-                          aria-hidden="true"
-                          className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-burgundy-bright"
-                        />
-                      )}
-                    </p>
-                  ),
-                )}
-              </li>
+
+          {/* Wrapped to start with; one scrolling row once there is a conversation to make room for. */}
+          <div
+            data-lenis-prevent
+            className={`mt-3 flex gap-2 pb-1 ${
+              conversing ? '-mx-4 overflow-x-auto px-4 [scrollbar-width:none]' : 'flex-wrap justify-center'
+            }`}
+          >
+            {prompts.map((p) => (
+              <button
+                key={p.question}
+                type="button"
+                disabled={busy}
+                onClick={() => send(p.question, p)}
+                className="shrink-0 rounded-full border border-rule px-3.5 py-1.5 text-sm text-camel transition-colors duration-fast hover:border-camel hover:text-beige disabled:opacity-50"
+              >
+                {p.question}
+              </button>
             ))}
-          </ol>
-          {phase === 'thinking' && (
-            <p className="label mt-4" aria-hidden="true">
-              [ Thinking ]
-            </p>
-          )}
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(input);
+            }}
+            className="mt-3 flex items-center gap-1.5 rounded-full border border-rule bg-ink/60 py-1.5 pl-5 pr-1.5 transition-colors duration-fast focus-within:border-camel"
+          >
+            <label htmlFor="ask-orb-input" className="sr-only">
+              Ask the AI version of Hamid a question
+            </label>
+            <input
+              ref={inputRef}
+              id="ask-orb-input"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              maxLength={MAX_CHARS}
+              autoComplete="off"
+              placeholder="Ask me anything"
+              className="min-w-0 flex-1 bg-transparent py-1.5 text-base text-beige placeholder:text-camel focus:outline-none"
+            />
+            {micSupported && (
+              <button
+                type="button"
+                onClick={toggleVoice}
+                disabled={busy}
+                aria-pressed={voiceOn}
+                aria-label={voiceOn ? 'Stop voice input' : 'Ask by voice'}
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-camel transition-colors duration-fast hover:text-beige disabled:opacity-40 aria-pressed:bg-burgundy aria-pressed:text-beige"
+              >
+                <Mic size={18} aria-hidden="true" />
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={!input.trim() || busy}
+              aria-label="Send question"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-beige text-ink transition-opacity duration-fast disabled:opacity-40"
+            >
+              <ArrowUp size={18} aria-hidden="true" />
+            </button>
+          </form>
+
+          <p className="label mt-3 text-center !text-[0.68rem] normal-case tracking-[0.02em]">
+            AI version of Hamid · answers only from my résumé and case studies · can be wrong
+          </p>
         </div>
       )}
 
-      <p className="label mt-3 !text-[0.68rem] normal-case tracking-[0.02em]">
-        AI version of Hamid · answers only from my résumé and case studies · can be wrong
-      </p>
+      {open && (
+        <button
+          type="button"
+          onClick={closePanel}
+          aria-label="Close chat"
+          className="ask-body absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full text-camel transition-colors duration-fast hover:text-beige"
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
+      )}
 
       {devEnabled && (
-        <div className="fixed bottom-4 right-4 z-[70] w-64 rounded-xl border border-rule bg-ink-2 p-3 font-mono text-xs text-camel">
+        <div className="fixed bottom-4 left-4 z-[70] w-64 rounded-xl border border-rule bg-ink-2 p-3 font-mono text-xs text-camel">
           <p className="mb-2 uppercase tracking-[0.12em]">[ Orb dev ]</p>
           <div className="flex flex-wrap gap-1">
             {[null, ...ORB_STATES].map((s) => (
@@ -482,6 +563,6 @@ export default function AskOrb({ prompts }: { prompts: Prompt[] }) {
           </label>
         </div>
       )}
-    </div>
+    </motion.aside>
   );
 }
