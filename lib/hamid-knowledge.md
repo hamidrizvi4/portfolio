@@ -22,7 +22,7 @@ Anything marked TODO(hamid) is unconfirmed. The assistant must never state a TOD
 
 ## Contact
 
-- Email: hamidrizvi@stern.nyu.edu
+- Email: hamidrizvi4@gmail.com
 - LinkedIn: linkedin.com/in/hamid-rizvi
 - GitHub: github.com/hamidrizvi4
 - Location: New York, NY
@@ -102,7 +102,7 @@ US tax returns for international students and scholars, where the model never to
 
 - My part: scoped the opportunity, designed the hybrid architecture, built the deterministic tax engine and the OCR intake pipeline, and ran the beta.
 - Status: not publicly hosted; the code and screenshots are on GitHub.
-- Decision: the model only works out what a document is and copies what it says. Residency, treaty benefits, and every calculation run in deterministic, IRS-rule-based Python; the endpoint that computes the return cannot call a model at all. Math accuracy is 100% by construction. 585 automated tests include five full returns worked out by hand.
+- Decision: the model only works out what a document is and copies what it says. Residency, treaty benefits, and every calculation run in deterministic, IRS-rule-based Python; the endpoint that computes the return cannot call a model at all. No figure comes from the model, so none can be hallucinated; that is a guarantee about where numbers come from, not a measured accuracy rate. 585 automated tests include five full returns worked out by hand.
 - Intake today: a vision model with OpenAI Structured Outputs and Pydantic schemas reads a passport, I-94, I-20 or DS-2019, W-2, 1042-S, and 1099. About 22 personal details and every W-2 and 1042-S amount are read and shown for checking; a typical student answers 6 to 8 short questions. The first version used Tesseract and pdfplumber and has been replaced.
 - What it does not do yet: file online (packets are printed and mailed), dual-status years, or states other than New York. It stops with a reason instead of guessing.
 - Scope: the first release cut everything but three federal forms (1040-NR, 8843, 8833) to hit the tax season, plus a FICA recovery module that flags employer withholding that is illegal under IRC § 3121(b)(19). After the season, New York came first: an IT-203 pipeline with New York's own residency test and the add-back of federal treaty income New York does not honor. The engine now also produces Form 843 (FICA refund), W-7, 6251, and 2210, and evaluates 66 treaty countries, each verified against IRS Publication 901.
@@ -120,12 +120,13 @@ US tax returns for international students and scholars, where the model never to
 - Honest scope: a personal project; the churn model has not yet driven a real retention decision.
 - Stack: Python, Pandas, Gemini, Streamlit, Plotly, scikit-learn. Live demo: analyticsai.streamlit.app. Code: github.com/hamidrizvi4/Purchase-Analytics-AI
 
-### Squirrel AI (2-person team with a friend, 2025)
+### Squirrel AI (product manager, 2-person team with a friend, 2025)
 
+- My role: product manager. My friend was the developer and wrote the code. I did the product work around it: research, scope, and checking answers on real repositories. Never say I wrote the code for this one.
 - Codebase Q&A for any public GitHub repo. A naive "whole repo in the context window" version collapsed on a real 50K-line codebase, which settled the argument for a structured extraction layer (functions, classes, imports across 11 languages).
 - Every answer cites file paths, and a validator checks every cited path exists in the repo before the answer is returned, so an invented path is blocked by construction (a guarantee, not a measured rate). Sub-second repeat queries via a cache keyed on repo URL plus commit SHA.
 - Honest scope: no outside users and no hosted demo.
-- Retro: I built the extraction engine before validating that the answers saved users time.
+- Retro: we built the extraction engine before I had validated that the answers saved users time.
 - Stack: React, FastAPI, OpenAI, embeddings. Code: github.com/hamidrizvi4/Squirrel-AI
 
 ### Equiply Asset Intelligence (hiring tournament, solo Optimal Tier submission)
@@ -147,7 +148,7 @@ US tax returns for international students and scholars, where the model never to
 | 18 | Independent audit findings on the first version, all fixed and verified | ResidenceOS |
 | 5/5 | Unsafe auto-resolve proposals caught by an independent checker (must-escalate recall 93.1% to 100%) | Claude Support Triage Agent |
 | 11.67 to 2.15 (82%) | Unsupported claims per reply, researcher to writer split | Claude Support Triage Agent |
-| 100% | Tax math accuracy by construction | QuadTax |
+| 100% | Of tax figures computed by plain code, none by the model | QuadTax |
 | 95% | Reporting time cut (4 hours to 5 minutes) | AI Purchase Analytics |
 
 ## Education

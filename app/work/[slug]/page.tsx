@@ -175,7 +175,7 @@ export default function CaseStudyPage({ params }: Params) {
     })),
     dive.retro.length > 0 && {
       id: 'retro',
-      label: "What I'd do differently",
+      label: 'What I’d do differently',
       body: (
         <ol className={`flex flex-col ${PROSE}`}>
           {dive.retro.map((r, n) => (
@@ -258,7 +258,7 @@ export default function CaseStudyPage({ params }: Params) {
             <p className="mt-4 leading-relaxed text-beige/90">{study.problem}</p>
           </div>
           <div>
-            <h3 className="label">What I built</h3>
+            <h3 className="label">{dive.buildLabel ?? 'What I built'}</h3>
             <p className="mt-4 leading-relaxed text-beige/90">{study.build}</p>
           </div>
           <div>

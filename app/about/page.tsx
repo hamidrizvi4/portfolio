@@ -15,10 +15,10 @@ import OffDuty from '@/components/home/OffDuty';
 export const metadata: Metadata = {
   title: 'About',
   description:
-    "AI engineer in New York: how I work, experience, education, and skills. NYU '26, open to AI Engineer, Forward Deployed Engineer, and Product Engineer roles.",
+    "AI and product engineer in New York: how I work, experience, education, and skills. NYU ’26, open to AI Engineer, Forward Deployed Engineer, and Product Engineer roles.",
 };
 
-// Carried over from the previous site's "How I work" page.
+// Carried over from the previous site’s "How I work" page.
 const PRINCIPLES = [
   {
     title: 'Find the real constraint first.',
@@ -26,15 +26,15 @@ const PRINCIPLES = [
   },
   {
     title: 'Put a hard wall where a wrong answer is expensive.',
-    body: 'The model reads and proposes; code and people decide. QuadTax\'s LLM never touches the tax math. ResidenceOS\'s model never sets a legal due date: those come from a versioned TypeScript rule table, and no answer it can give has a slot for an action, so a prompt injection has nowhere to write "compliant." The triage agent always escalates billing, security, and sales tickets to a human, however confident the model claims to be, and its second-opinion checker can only ever escalate, never approve. Guardrails are permissions, not prompts.',
+    body: 'The model reads and proposes; code and people decide. QuadTax’s LLM never touches the tax math. ResidenceOS’s model never sets a legal due date: those come from a versioned TypeScript rule table, and no answer it can give has a slot for an action, so a prompt injection has nowhere to write "compliant." The triage agent always escalates billing, security, and sales tickets to a human, however confident the model claims to be, and its second-opinion checker can only ever escalate, never approve. Guardrails are permissions, not prompts.',
   },
   {
     title: 'Measure it instead of assuming it.',
-    body: "Every model choice gets a number. In the first version of ResidenceOS, a cheaper extraction model matched the baseline 14/14 on fixtures at about one ninth of the cost. On the triage agent, I hand-labeled the tickets and scored every routing change on must-escalate recall with ticket-level intervals. That is why my own cosine-similarity fix got rejected, and why the independent checker ships with its cost printed beside it: recall from 93.1% to 100%, coverage from 26.7% to 7.5%. At LexTrack, the eval framework I built (LLM-as-judge plus deterministic precision and recall checks) picked the production models on quality and cost. And when a number is weaker, I say so: QuadTax's 35-to-10-minute filing time is self-tested, not user-tested yet.",
+    body: "Every model choice gets a number. In the first version of ResidenceOS, a cheaper extraction model matched the baseline 14/14 on fixtures at about one ninth of the cost. On the triage agent, I hand-labeled the tickets and scored every routing change on must-escalate recall with ticket-level intervals. That is why my own cosine-similarity fix got rejected, and why the independent checker ships with its cost printed beside it: recall from 93.1% to 100%, coverage from 26.7% to 7.5%. At LexTrack, the eval framework I built (LLM-as-judge plus deterministic precision and recall checks) picked the production models on quality and cost. And when a number is weaker, I say so: QuadTax’s 35-to-10-minute filing time is self-tested, not user-tested yet.",
   },
   {
     title: 'Ship to real conditions, then write down what broke.',
-    body: "LexTrack's 3-layer fallback exists because a model timeout in production was downtime, not a degraded answer; it held 99.5% uptime across B2B deployments and cut inference cost 40%. On ResidenceOS, a green RLS test suite hid a broken create-building form for six days, because every test checked that the wrong people were blocked and none checked that the right person could act. Stripe webhooks were silently redirected to the login page. Each one is written up with the fix. The habit that catches them: break the protection on purpose and confirm the check goes red.",
+    body: "LexTrack’s 3-layer fallback exists because a model timeout in production was downtime, not a degraded answer; it held 99.5% uptime across B2B deployments and cut inference cost 40%. On ResidenceOS, a green RLS test suite hid a broken create-building form for six days, because every test checked that the wrong people were blocked and none checked that the right person could act. Stripe webhooks were silently redirected to the login page. Each one is written up with the fix. The habit that catches them: break the protection on purpose and confirm the check goes red.",
   },
 ];
 

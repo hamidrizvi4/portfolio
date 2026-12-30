@@ -5,7 +5,7 @@ import ContactForm from '@/components/site/ContactForm';
 
 export const metadata: Metadata = {
   title: 'Contact',
-  description: "Email, LinkedIn, and GitHub for Hamid Rizvi. NYU '26, open to AI Engineer, Forward Deployed Engineer, and Product Engineer roles.",
+  description: "Email, LinkedIn, and GitHub for Hamid Rizvi. NYU ’26, open to AI Engineer, Forward Deployed Engineer, and Product Engineer roles.",
 };
 
 const CHANNELS = [
@@ -18,7 +18,7 @@ const CHANNELS = [
 export default function ContactPage() {
   return (
     <>
-      <PageIntro eyebrow="[ Contact ]" aside={`[ ${profile.location} ]`} title="Let's talk.">
+      <PageIntro eyebrow="[ Contact ]" aside={`[ ${profile.location} ]`} title="Let’s talk.">
         <p className="mt-8 max-w-3xl font-display text-[clamp(1.35rem,2.4vw,2.2rem)] leading-[1.2] text-beige">
           {profile.availability}
         </p>

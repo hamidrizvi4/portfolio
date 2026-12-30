@@ -3,11 +3,13 @@
 @tailwind utilities;
 
 /* ============================================
-   DESIGN TOKENS — black, burgundy, camel
+   DESIGN TOKENS — neutral black, warm white, one red
+   Neutrals stay close to grey so product screenshots carry the colour.
    --burgundy fails contrast as text on --ink: fills, shapes, and glows
-   only. --burgundy-bright is 3.4:1 on --ink: text at 24px+ (19px+ bold)
-   only, never body-size links or labels.
-   Body text is always --beige or --camel.
+   only. --burgundy-bright is the one accent and passes at any size (5:1).
+   Body text is --beige, secondary text and labels are --camel.
+   The opening (preloader, hero, laptop screen, orb) keeps its own colours:
+   do not point it at these tokens.
    ============================================ */
 :root {
   /* Palatino everywhere: macOS/iOS ship it; Palatino Linotype on Windows;
@@ -18,14 +20,15 @@
 
   /* Channels are the source (Tailwind needs them for opacity modifiers);
      the plain vars below are for direct CSS use. */
-  --ink-rgb: 10 9 8; /* #0A0908 */
-  --ink-2-rgb: 20 17 16; /* #141110 */
-  --ink-3-rgb: 30 25 23; /* #1E1917 */
-  --beige-rgb: 232 220 200; /* #E8DCC8 */
-  --camel-rgb: 193 154 107; /* #C19A6B */
-  --camel-dim-rgb: 140 115 85; /* #8C7355 */
+  --ink-rgb: 10 10 11; /* #0A0A0B */
+  --ink-2-rgb: 20 20 22; /* #141416 */
+  --ink-3-rgb: 30 30 33; /* #1E1E21 */
+  --beige-rgb: 237 232 224; /* #EDE8E0 */
+  --camel-rgb: 181 170 155; /* #B5AA9B */
+  --camel-dim-rgb: 143 134 122; /* #8F867A */
+  --code-rgb: 122 168 201; /* #7AA8C9, deterministic code in the diagrams */
   --burgundy-rgb: 110 26 40; /* #6E1A28 */
-  --burgundy-bright-rgb: 178 58 72; /* #B23A48 */
+  --burgundy-bright-rgb: 217 88 104; /* #D95868 */
 
   --ink: rgb(var(--ink-rgb));
   --ink-2: rgb(var(--ink-2-rgb));
@@ -184,6 +187,15 @@ html.has-custom-cursor [data-cursor] * {
   --beige-rgb: 10 9 8;
   --camel-rgb: 96 78 58;
   --rule: rgb(10 9 8 / 0.14);
+}
+
+/* The opening keeps its original colours whatever the dark sections use. */
+#hero {
+  --ink-rgb: 10 9 8;
+  --beige-rgb: 232 220 200;
+  --camel-rgb: 193 154 107;
+  --camel-dim-rgb: 140 115 85;
+  --burgundy-bright-rgb: 178 58 72;
 }
 
 /* The glass bubble that opens the menu over the hero. */

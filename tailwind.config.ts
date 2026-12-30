@@ -16,6 +16,7 @@ const config: Config = {
         rule: 'var(--rule)',
         beige: channel('beige'),
         camel: { DEFAULT: channel('camel'), dim: channel('camel-dim') },
+        code: channel('code'),
         burgundy: { DEFAULT: channel('burgundy'), bright: channel('burgundy-bright') },
       },
       fontFamily: {

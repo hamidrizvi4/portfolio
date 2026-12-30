@@ -19,7 +19,7 @@ const CAPABILITIES = [
   'Multi-Agent Systems',
   'RAG Systems',
   'Guardrails',
-  'MCP',
+  'Structured Outputs',
   'Document Intelligence',
   'Product Engineering',
   'Cost & Latency',
@@ -92,7 +92,7 @@ export default function SkillMarquee() {
         />
       </div>
       <div className="mt-8 flex flex-col gap-4">
-        <Row items={CAPABILITIES} seconds={48} itemClass="font-display text-[clamp(2.5rem,7vw,6rem)] leading-none text-beige" />
+        <Row items={CAPABILITIES} seconds={48} itemClass="font-display text-[clamp(2.5rem,7vw,6rem)] leading-[1.2] text-beige" />
         <Row items={STACK} seconds={36} reverse itemClass="label text-sm" />
       </div>
     </section>

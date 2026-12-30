@@ -11,9 +11,9 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://hamidrizvi.vercel.app'),
-  title: { default: 'Hamid Rizvi — AI Engineer', template: '%s · Hamid Rizvi' },
+  title: { default: 'Hamid Rizvi — AI and Product Engineer', template: '%s · Hamid Rizvi' },
   description:
-    "AI engineer who builds LLM systems that treat model output as untrusted input: agents, evals, and guardrails, deciding what the model, the code, and a human each own. Production work at LexTrack AI. NYU '26, open to AI Engineer, Forward Deployed Engineer, and Product Engineer roles.",
+    "AI and product engineer in New York. I build LLM products that treat model output as untrusted input, and prove them with evals. Production work at LexTrack AI. NYU ’26, open to AI Engineer, Forward Deployed Engineer, and Product Engineer roles.",
   authors: [{ name: 'Hamid Rizvi' }],
   keywords: [
     'AI Engineer',
@@ -30,16 +30,16 @@ export const metadata: Metadata = {
     'Portfolio',
   ],
   openGraph: {
-    title: 'Hamid Rizvi — AI Engineer',
-    description: "I build AI systems that decide what the model, the code, and a human each own, then prove it with evals.",
+    title: 'Hamid Rizvi — AI and Product Engineer',
+    description: "I build AI products where the model, the code, and a human each own the right part, then prove it with evals.",
     type: 'website',
     locale: 'en_US',
     siteName: 'Hamid Rizvi',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Hamid Rizvi — AI Engineer',
-    description: "I build AI systems that decide what the model, the code, and a human each own, then prove it with evals.",
+    title: 'Hamid Rizvi — AI and Product Engineer',
+    description: "I build AI products where the model, the code, and a human each own the right part, then prove it with evals.",
   },
   robots: {
     index: true,
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0a0908',
+  themeColor: '#0a0a0b',
 };
 
 // Read on the server, so only the chips and their fallback answers reach the browser.

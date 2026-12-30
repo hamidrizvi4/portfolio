@@ -4,7 +4,7 @@
  * Long-form case study content for /work/[slug] pages.
  *
  * Structure per study: my role → architecture → the hard decisions
- * (setup / tradeoff / call / result) → what broke → outcomes → what I'd do
+ * (setup / tradeoff / call / result) → what broke → outcomes → what I’d do
  * differently. Title, year and role live in lib/projects.ts.
  *
  * Every number here is sourced from the resume; keep the two in sync.
@@ -80,7 +80,7 @@ export interface ArchBox {
   /** Small uppercase line, e.g. a cost or a constraint. */
   meta?: string;
   list?: string[];
-  /** Dashed sub-box; what dashed means is the diagram's `inset` legend. */
+  /** Dashed sub-box; what dashed means is the diagram’s `inset` legend. */
   inset?: { label: string; decision?: number; steps?: string[]; note: string };
 }
 
@@ -99,6 +99,8 @@ export interface DeepDive {
   subtitle: string;
   stack: string[];
   myRole: string[];
+  /** Summary heading, when Hamid was not the one building. Default: What I built. */
+  buildLabel?: string;
   /** LexTrack renders its own bespoke diagram instead. */
   architecture?: Arch;
   evaluation?: Evaluation;
@@ -108,7 +110,7 @@ export interface DeepDive {
   /** Plain bulleted panels (security posture, status, and so on). */
   checklists?: Checklist[];
   outcomes: Outcome[];
-  retro: string[]; // What I'd do differently, numbered and honest
+  retro: string[]; // What I’d do differently, numbered and honest
   cta?: {
     type: 'github' | 'demo';
     label: string;
@@ -141,7 +143,7 @@ export const deepDives: DeepDive[] = [
         call:
           'I split the architecture: deterministic rules generate every field that has a verifiable right answer, and Gemini handles only the genuinely ambiguous ones. One prompt, narrowly scoped, with rules as the safety net. The team pushed back on the extra surface area; the interview data settled it. Merchants distrusted "magic" they could not verify.',
         result:
-          'Response times landed at 1 to 2 seconds and LLM costs dropped 70% versus the all-LLM prototype, through prompt engineering, caching, and fallback logic. The hybrid split became the template\'s standard architecture.',
+          'Response times landed at 1 to 2 seconds and LLM costs dropped 70% versus the all-LLM prototype, through prompt engineering, caching, and fallback logic. The hybrid split became the template’s standard architecture.',
       },
       {
         title: 'One prompt, not a wizard',
@@ -150,14 +152,14 @@ export const deepDives: DeepDive[] = [
         tradeoff:
           'The wizard was safer: errors get caught at entry, and nobody has to trust generation. But it was also exactly the 30-minute slog we were trying to kill; competitors already had wizards. The single prompt was the differentiated bet, and it only works if merchants can review and correct the output afterward without feeling like they are doing the wizard anyway.',
         call:
-          'Single prompt, plus a post-generation review screen that surfaces the fields most likely to need a human eye first. We spent design budget on the review experience instead of on input steps, moving the merchant\'s effort to after generation, where the system has already done 95% of the work.',
+          'Single prompt, plus a post-generation review screen that surfaces the fields most likely to need a human eye first. We spent design budget on the review experience instead of on input steps, moving the merchant’s effort to after generation, where the system has already done 95% of the work.',
         result:
-          'Onboarding fell from 30 minutes to 5, the 80% improvement that became the product\'s headline. Adoption reached 0 to 50+ active users in 8 weeks with 85% weekly retention and a 4.2/5 satisfaction score on post-launch surveys.',
+          'Onboarding fell from 30 minutes to 5, the 80% improvement that became the product’s headline. Adoption reached 0 to 50+ active users in 8 weeks with 85% weekly retention and a 4.2/5 satisfaction score on post-launch surveys.',
       },
       {
         title: 'The LLM never blocks a critical path',
         setup:
-          'Back as an intern, I worked on the platform behind LexTrack\'s B2B deployments. Every model timeout or rate limit there was a customer staring at a spinner. Reliability stopped being an engineering metric and became the product, and so did the inference bill.',
+          'Back as an intern, I worked on the platform behind LexTrack’s B2B deployments. Every model timeout or rate limit there was a customer staring at a spinner. Reliability stopped being an engineering metric and became the product, and so did the inference bill.',
         tradeoff:
           'Guaranteeing uptime through fallbacks means sometimes serving a degraded answer: a cached response or a deterministic default instead of a fresh, tailored generation. The alternative, retrying until the model answers, protects output quality but converts every provider hiccup into user-visible downtime. You cannot have both; you have to pick which failure you would rather explain.',
         call:
@@ -195,7 +197,7 @@ export const deepDives: DeepDive[] = [
       'A compliance desk for New York firms that manage 5 to 50 apartment buildings. Every Monday, one list: what is due, what proof is missing, and who to call. AI reads the paperwork, plain code computes the legal deadlines, and a person confirms everything.',
     stack: ['Next.js', 'TypeScript', 'Supabase (Postgres, RLS, Auth, Storage)', 'OpenRouter', 'OCR', 'NYC Open Data', 'Resend', 'Stripe', 'three.js', 'Vercel'],
     myRole: [
-      'Solo build: product, engineering, security, and go-to-market. ResidenceOS is for New York firms that manage 5 to 50 residential buildings and have no compliance department. It works out 12 kinds of deadline from each building\'s own facts, and keeps the proof for each one, per building and ready to send.',
+      'Solo build: product, engineering, security, and go-to-market. ResidenceOS is for New York firms that manage 5 to 50 residential buildings and have no compliance department. It works out 12 kinds of deadline from each building’s own facts, and keeps the proof for each one, per building and ready to send.',
       'It started as an all-in-one operations platform with leases, maintenance, and rent collection. In December 2026, after a business review, I narrowed it to compliance only, with no money movement.',
       'The repository is private because this is a commercial product. The live demo runs on a made-up firm. There are no paying customers yet.',
     ],
@@ -243,9 +245,9 @@ export const deepDives: DeepDive[] = [
           tone: 'rules',
           label: 'Cycle table · TypeScript, versioned',
           decision: 2,
-          text: "Computes the legal due date from the building's community district, never from the document.",
+          text: "Computes the legal due date from the building’s community district, never from the document.",
           list: [
-            "DOB's rotating cycle, December 31 deadline",
+            "DOB’s rotating cycle, December 31 deadline",
             'No usable district fails closed: no date at all',
             'Same inspection day, due dates up to three years apart',
           ],
@@ -271,15 +273,15 @@ export const deepDives: DeepDive[] = [
           'The community district comes from the building record, never from the document, so a document cannot move its own deadline. A building with no usable district fails closed and shows no date at all. The database itself refuses a confirmed date from a job, a webhook, a model, or our own setup staff.',
       },
       {
-        title: 'Check the city\'s schedule before writing the math',
+        title: 'Check the city’s schedule before writing the math',
         setup:
           'LL152 looks like "inspection plus four years." That was the calculation I was about to write.',
         tradeoff:
           'Writing the obvious formula and a test for it is fast. But a test written against the same assumption would have agreed with the bug, so a green suite would prove nothing.',
         call:
-          'I checked DOB\'s own schedule first. DOB assigns each community district a due year inside a rotating cycle, with a December 31 deadline, so two buildings inspected the same morning can be due three years apart.',
+          'I checked DOB’s own schedule first. DOB assigns each community district a due year inside a rotating cycle, with a December 31 deadline, so two buildings inspected the same morning can be due three years apart.',
         result:
-          'The due date comes from a deterministic, versioned cycle table keyed on the building\'s district. The naive "inspection plus four years" formula gave the wrong legal deadline for 2 of 3 test buildings.',
+          'The due date comes from a deterministic, versioned cycle table keyed on the building’s district. The naive "inspection plus four years" formula gave the wrong legal deadline for 2 of 3 test buildings.',
       },
       {
         title: 'Remove the capability instead of detecting the injection',
@@ -307,7 +309,7 @@ export const deepDives: DeepDive[] = [
     lessons: [
       {
         title: 'The claim I had to take back',
-        body: 'I built the first pitch on the idea that the city does not track LL152 gas inspections. It does: the Department of Buildings tracks the filings and issues violations for missing ones. I corrected it and wrote down what the product may and may not claim. The real gap is on the firm\'s side, where an inspection gets done and the filing that proves it does not.',
+        body: 'I built the first pitch on the idea that the city does not track LL152 gas inspections. It does: the Department of Buildings tracks the filings and issues violations for missing ones. I corrected it and wrote down what the product may and may not claim. The real gap is on the firm’s side, where an inspection gets done and the filing that proves it does not.',
       },
       {
         title: 'The payment that would have stayed pending forever',
@@ -315,11 +317,11 @@ export const deepDives: DeepDive[] = [
       },
       {
         title: 'A green test suite that hid a broken feature',
-        body: 'Every RLS test checked that the wrong people were blocked. None checked that the right person could act. A policy that blocks everyone passes all of those. Creating a building through the real form failed for every real firm for six days, including through an independent audit that rated the permissions as the project\'s strongest area. Every denial test is now paired with a grant test on the same code path the feature uses.',
+        body: 'Every RLS test checked that the wrong people were blocked. None checked that the right person could act. A policy that blocks everyone passes all of those. Creating a building through the real form failed for every real firm for six days, including through an independent audit that rated the permissions as the project’s strongest area. Every denial test is now paired with a grant test on the same code path the feature uses.',
       },
       {
         title: 'Webhooks that never arrived',
-        body: 'Auth middleware redirected every unauthenticated request to the login page, including Stripe\'s webhooks. In production, no payment would ever have reconciled. Local testing passed because it did not exercise that path. A permanent regression test now covers it.',
+        body: 'Auth middleware redirected every unauthenticated request to the login page, including Stripe’s webhooks. In production, no payment would ever have reconciled. Local testing passed because it did not exercise that path. A permanent regression test now covers it.',
       },
       {
         title: 'The image that blinded the model',
@@ -350,7 +352,7 @@ export const deepDives: DeepDive[] = [
         ],
       },
       {
-        title: 'Where it stands and what\'s next',
+        title: 'Where it stands and what’s next',
         items: [
           'A live demo on a made-up firm. No paying customers yet, and subscription billing is built but switched off.',
           'Next: the first firms, set up with their own buildings and documents.',
@@ -359,7 +361,7 @@ export const deepDives: DeepDive[] = [
       },
     ],
     outcomes: [
-      { stat: '12', label: 'Kinds of deadline, each worked out from the building\'s own facts with the city rule beside it' },
+      { stat: '12', label: 'Kinds of deadline, each worked out from the building’s own facts with the city rule beside it' },
       { stat: '2 of 3', label: 'Test buildings where "last inspection plus four years" gave the wrong legal deadline' },
       { stat: '2 papers', label: 'Kept for a gas deadline: the inspection report and the proof of filing' },
       { stat: '32', label: 'Check suites in one command, from due dates to attacks on a production build' },
@@ -400,12 +402,12 @@ export const deepDives: DeepDive[] = [
       person: 'Reviewer',
       inset: 'Hardened after it broke',
       caption:
-        'Every router, checker, researcher, and writer call is written to the tool_calls audit trail. The researcher → writer split is opt-in and replaces the router agent\'s single drafting step.',
+        'Every router, checker, researcher, and writer call is written to the tool_calls audit trail. The researcher → writer split is opt-in and replaces the router agent’s single drafting step.',
       steps: [
         {
           tone: 'rules',
           label: 'Docs ingestion',
-          text: "Anthropic's public developer docs, chunked and embedded into Supabase pgvector behind deny-all RLS.",
+          text: "Anthropic’s public developer docs, chunked and embedded into Supabase pgvector behind deny-all RLS.",
           chips: ['docs.claude.com', 'support.claude.com'],
           inset: {
             label: 'Re-indexed',
@@ -519,7 +521,7 @@ export const deepDives: DeepDive[] = [
         tradeoff:
           'Model confidence is a self-report, and one confident wrong answer on a billing dispute or a security report costs far more than a slow answer on a rate-limit question. Letting the model gate itself is less code, but it puts a probability in charge of a decision that should be categorical.',
         call:
-          'A small, pure, tested route() function sits outside the model. Billing, security, sales, and bug-report tickets always go to a human. A keyword safety net on the raw ticket text can only push a ticket toward a human. Everything else auto-resolves only if 0.6 × retrieval score + 0.4 × self-certainty reaches 0.80. The intro site\'s calculator imports the same function, so it cannot drift from production.',
+          'A small, pure, tested route() function sits outside the model. Billing, security, sales, and bug-report tickets always go to a human. A keyword safety net on the raw ticket text can only push a ticket toward a human. Everything else auto-resolves only if 0.6 × retrieval score + 0.4 × self-certainty reaches 0.80. The intro site’s calculator imports the same function, so it cannot drift from production.',
         result:
           'The labeled eval tested the rules as well as the agent. The safety net caught 15 of 19 billing, security, and sales tickets on text alone with 0 false hits, and changed 0 decisions, because the model had already labeled them correctly. It ships as a free backstop. The "bug reports always escalate" rule barely fires: only 5 of 21 bug-report runs were labeled as bugs, and the rest reached a human through low confidence instead. A category rule is only as good as the classifier, and now that is measured rather than assumed.',
         figure: {
@@ -527,7 +529,7 @@ export const deepDives: DeepDive[] = [
           alt: 'Interactive routing calculator from the live site: sliders for retrieval score and self-certainty, category chips where the dashed ones always escalate, the computed confidence 0.6 × 0.82 + 0.4 × 0.90 = 0.852, an auto-resolve verdict, and a plot of the auto-resolve region with the route() source beside it.',
           width: 2480,
           height: 1342,
-          caption: 'The live site\'s routing calculator runs the production route(), so the explanation and the agent give the same answer.',
+          caption: 'The live site’s routing calculator runs the production route(), so the explanation and the agent give the same answer.',
         },
       },
       {
@@ -539,18 +541,18 @@ export const deepDives: DeepDive[] = [
         call:
           'I hand-labeled every ticket with a gold category and a gold route under a written policy, added 12 disguised hard cases reported separately, and made must-escalate recall the headline, always beside unsafe auto-resolves, precision, and coverage. 3 seeds per configuration. Incomplete runs count as escalated, because that is what production does with them, and I checked recall on completed runs alone so that choice could not flatter the number. The model came from a 12-ticket pilot of four cheap tool-calling models under a fixed budget.',
         result:
-          'Shipped routing on qwen3.7-flash: 93.1% must-escalate recall (95% CI 86–99%), 1.7 unsafe auto-resolves per 40-ticket run, 84.7% precision, 26.7% coverage. My first interval was too narrow because it treated three runs of one ticket as independent evidence. A math audit of my own eval caught it, plus a doc that quoted the rejected arm\'s interval as the shipped one, and all of it was corrected before publishing.',
+          'Shipped routing on qwen3.7-flash: 93.1% must-escalate recall (95% CI 86–99%), 1.7 unsafe auto-resolves per 40-ticket run, 84.7% precision, 26.7% coverage. My first interval was too narrow because it treated three runs of one ticket as independent evidence. A math audit of my own eval caught it, plus a doc that quoted the rejected arm’s interval as the shipped one, and all of it was corrected before publishing.',
       },
       {
         title: 'Reject my own fix when the evidence says no',
         setup:
-          'The retrieval score in the routing formula is the model\'s self-report. My proposed fix was to swap in the vector search\'s own cosine similarity, which sounds more objective and was my idea.',
+          'The retrieval score in the routing formula is the model’s self-report. My proposed fix was to swap in the vector search’s own cosine similarity, which sounds more objective and was my idea.',
         tradeoff:
           'Shipping it would have made a better-sounding story. But similarity measures whether a ticket is on-topic for the docs, not whether the docs can resolve it, and with 40 tickets any gap could be noise in either direction.',
         call:
           'I scored both as arms on the same agent runs, compared them as ranking signals with risk-coverage curves and AURC, and paired the comparison ticket by ticket with a bootstrap. The decision rule was written down first: no evidence it helps means it does not ship.',
         result:
-          'Cosine cut recall from 93.1% to 86.1% and nearly doubled unsafe auto-resolves, from 1.7 to 3.3 per run. As a ranking signal it scored worse than no ranking at all (AURC 0.393 vs 0.354). Paired, the recall gap\'s interval is 0.0 to 15.2 points, so it is not significant on 40 tickets, and the write-up says exactly that instead of "routed worse." Rejected. The same discipline applied to the 0.6/0.4 weights: the blend ranks barely better than self-certainty alone (AURC 0.187 vs 0.193), so they are documented as an untuned prior rather than refit to 40 labels.',
+          'Cosine cut recall from 93.1% to 86.1% and nearly doubled unsafe auto-resolves, from 1.7 to 3.3 per run. As a ranking signal it scored worse than no ranking at all (AURC 0.393 vs 0.354). Paired, the recall gap’s interval is 0.0 to 15.2 points, so it is not significant on 40 tickets, and the write-up says exactly that instead of "routed worse." Rejected. The same discipline applied to the 0.6/0.4 weights: the blend ranks barely better than self-certainty alone (AURC 0.187 vs 0.193), so they are documented as an untuned prior rather than refit to 40 labels.',
         figure: {
           src: '/work/triage/risk-coverage.png',
           alt: 'Risk-coverage chart over 65 eligible runs: the shipped signal (0.6 model-reported retrieval plus 0.4 certainty, AURC 0.187) stays lowest as coverage grows, the rejected cosine blend scores 0.277, cosine alone 0.393, self-certainty alone 0.193, and model-reported retrieval alone 0.220.',
@@ -562,13 +564,13 @@ export const deepDives: DeepDive[] = [
       {
         title: 'Add a second model that can only say no',
         setup:
-          'After the eval, an unsafe auto-resolve still got through about 1.7 times per 40-ticket run. A second opinion is the obvious fix, and the obvious way to build one fails in two ways: it shares the router\'s blind spots, or it gains the power to approve.',
+          'After the eval, an unsafe auto-resolve still got through about 1.7 times per 40-ticket run. A second opinion is the obvious fix, and the obvious way to build one fails in two ways: it shares the router’s blind spots, or it gains the power to approve.',
         tradeoff:
           'A strict reviewer catches more unsafe answers and also blocks safe ones, so every catch costs coverage, meaning tickets a human has to read. A reviewer on the same model is cheaper and gentler, but it is likely to agree with the mistakes it should catch.',
         call:
-          'The checker runs on a different model family and sees only the ticket and the proposed route, not the draft, the tool calls, or the router\'s scores, so it has nothing to anchor on. It has no tools and answers agree or escalate through one forced, schema-checked call. Code applies the verdict with a function that can only make a route more cautious, and a timeout, refusal, or malformed answer escalates. It was scored on the recorded runs, so every difference between arms is the checker\'s, and run against a same-model arm as the control.',
+          'The checker runs on a different model family and sees only the ticket and the proposed route, not the draft, the tool calls, or the router’s scores, so it has nothing to anchor on. It has no tools and answers agree or escalate through one forced, schema-checked call. Code applies the verdict with a function that can only make a route more cautious, and a timeout, refusal, or malformed answer escalates. It was scored on the recorded runs, so every difference between arms is the checker’s, and run against a same-model arm as the control.',
         result:
-          'Recall went from 93.1% to 100%, with no unsafe auto-resolve in any of 120 runs (paired change +6.9 points, CI +1.3 to +14.3). It caught 5 of 5 unsafe proposals for $0.00005 a ticket. It also blocked 18 of 27 safe ones, so coverage fell from 26.7% to 7.5%. The same-model checker caught 3 of 5 and blocked 7, at 18.3% coverage. It is on by default in the batch runner, with a kill switch and the same-model setting as the middle option. Where to sit on that curve depends on what a reviewer\'s hour costs, so the curve is published.',
+          'Recall went from 93.1% to 100%, with no unsafe auto-resolve in any of 120 runs (paired change +6.9 points, CI +1.3 to +14.3). It caught 5 of 5 unsafe proposals for $0.00005 a ticket. It also blocked 18 of 27 safe ones, so coverage fell from 26.7% to 7.5%. The same-model checker caught 3 of 5 and blocked 7, at 18.3% coverage. It is on by default in the batch runner, with a kill switch and the same-model setting as the middle option. Where to sit on that curve depends on what a reviewer’s hour costs, so the curve is published.',
         figure: {
           src: '/work/triage/checker.png',
           alt: 'Checker flow from the live site: ticket and router proposal feed a deepseek-v4-flash checker that answers agree (answer ships) or escalate (human reviews), with timeout, error, or bad output escalating. Below: recall 100.0% (was 93.1%), unsafe auto-resolves 0.0 (was 1.7), coverage 7.5% (was 26.7%), extra cost $0.00005 per ticket.',
@@ -600,9 +602,9 @@ export const deepDives: DeepDive[] = [
         setup:
           'Before any of the eval work, an external code review flagged Row-Level Security as disabled and named thin test coverage on a function that had already corrupted the dashboard twice. The fast path is to patch exactly what is named and move on.',
         tradeoff:
-          'Trusting a review\'s scope is faster. Verifying against the live system is slower, and it is only worth anything if you assume the report might be incomplete.',
+          'Trusting a review’s scope is faster. Verifying against the live system is slower, and it is only worth anything if you assume the report might be incomplete.',
         call:
-          'I ran Supabase\'s own advisor against the live project instead of taking the finding on faith. It confirmed RLS disabled on all six tables, and the migration history showed why: an earlier, unrelated fix had granted the anonymous and authenticated roles full read and write on every table. Trying to write the missing tests surfaced the real cause of the coverage gap: the file imported a module that throws outside a bundler, so it was untestable, not just untested.',
+          'I ran Supabase’s own advisor against the live project instead of taking the finding on faith. It confirmed RLS disabled on all six tables, and the migration history showed why: an earlier, unrelated fix had granted the anonymous and authenticated roles full read and write on every table. Trying to write the missing tests surfaced the real cause of the coverage gap: the file imported a module that throws outside a bundler, so it was untestable, not just untested.',
         result:
           'The exposure got two independent fixes, revoking the grants and enabling deny-all RLS, confirmed by a second advisor scan. The untestable logic moved into a pure module with real coverage, including the ordering bug behind the earlier corruption. In 3 of the 7 review areas, the real problem was bigger than reported.',
       },
@@ -618,7 +620,7 @@ export const deepDives: DeepDive[] = [
       },
       {
         title: 'A judge that was unfair to the baseline',
-        body: 'One single-agent reply scored 25 of 29 claims unsupported, which looked too harsh to trust. The judge had seen only the first 20 of up to 68 retrieved chunks, and none of the account record or the ticket. I threw those scores out and regraded both pipelines with the full evidence. A separate harness bug had also altered the "verbatim" sentences in the judge\'s own validation set; I fixed it and reran the validation from scratch.',
+        body: 'One single-agent reply scored 25 of 29 claims unsupported, which looked too harsh to trust. The judge had seen only the first 20 of up to 68 retrieved chunks, and none of the account record or the ticket. I threw those scores out and regraded both pipelines with the full evidence. A separate harness bug had also altered the "verbatim" sentences in the judge’s own validation set; I fixed it and reran the validation from scratch.',
       },
       {
         title: 'A writer that thought until it ran out',
@@ -736,7 +738,7 @@ export const deepDives: DeepDive[] = [
             'Five full returns checked line by line by hand',
             'FICA recovery under IRC § 3121(b)(19)',
           ],
-          meta: '100% math accuracy by construction',
+          meta: 'No figure comes from the model',
         },
         {
           tone: 'person',
@@ -758,12 +760,12 @@ export const deepDives: DeepDive[] = [
         call:
           'I drew a hard line through the architecture. The model does the one thing it is good at: working out what a document is and copying what it says. Residency, treaty benefits, and every calculation run in a deterministic, IRS-rule-based zone. The endpoint that computes the return cannot call a model at all. Trust and auditability over AI-everywhere, explicitly.',
         result:
-          '100% mathematical accuracy by construction: the deterministic zone is unit-testable against IRS examples, which no prompt can guarantee. "The AI never does your math" also became the product\'s best trust pitch to skeptical users.',
+          'No tax figure can be hallucinated, and every one can be traced and recomputed by hand. The deterministic zone is unit-testable against IRS examples, which no prompt can guarantee. "The AI never does your math" also became the product’s best trust pitch to skeptical users.',
       },
       {
         title: 'Kill data entry before adding anything else',
         setup:
-          'With the engine working, every direction competed for the team\'s next month: more visa situations, state returns, or the intake experience. Each of us had a favorite. Walking through Sprintax-style flows together made the choice clearer: the misery is not the tax logic, it is the 35 minutes of copying numbers from a W-2 into form fields.',
+          'With the engine working, every direction competed for the team’s next month: more visa situations, state returns, or the intake experience. Each of us had a favorite. Walking through Sprintax-style flows together made the choice clearer: the misery is not the tax logic, it is the 35 minutes of copying numbers from a W-2 into form fields.',
         tradeoff:
           'Breadth (more form types, more states) grows the addressable market, as each addition serves users I currently turn away. Depth (automating intake) serves the users I already have, dramatically better, but document parsing is genuinely hard: OCR fails, layouts vary by employer, and a silent misread is worse than asking the user to type.',
         call:
@@ -780,13 +782,13 @@ export const deepDives: DeepDive[] = [
         call:
           'Ship the three forms plus the FICA recovery module (the highest-value, most-ignored use case: identifying illegal withholding under IRC § 3121(b)(19)), then put the product in front of real filers immediately. A 5-person beta against live documents, watching where they hesitated rather than asking what they thought.',
         result:
-          'The beta surfaced intake friction I had been blind to as the builder and drove two major iteration cycles on the intake experience. The scope cut was also the roadmap: after the season, New York came first, as an IT-203 pipeline with New York\'s own residency test and the add-back of federal treaty income that New York does not honor. The engine now also covers Form 843 for the FICA refund, W-7, 6251, and 2210.',
+          'The beta surfaced intake friction I had been blind to as the builder and drove two major iteration cycles on the intake experience. The scope cut was also the roadmap: after the season, New York came first, as an IT-203 pipeline with New York’s own residency test and the add-back of federal treaty income that New York does not honor. The engine now also covers Form 843 for the FICA refund, W-7, 6251, and 2210.',
       },
     ],
     outcomes: [
       { stat: '<10 min', label: 'Filing time in self-testing, down from 35 min of manual intake' },
       { stat: '6 to 8', label: 'Short questions for a typical student. About 22 personal details are read from the papers instead' },
-      { stat: '100%', label: 'Math accuracy by construction: the model never computes a figure' },
+      { stat: '100%', label: 'Of tax figures computed by plain code. The model never computes one' },
       { stat: '66', label: 'Treaty countries, each verified against IRS Publication 901' },
       { stat: '585', label: 'Automated tests on the tax engine, including five full returns worked out by hand' },
       { stat: 'Fed + NY', label: 'Mail-ready packets: 1040-NR with schedules, 8843, 8833, 843, and New York IT-203' },
@@ -866,9 +868,9 @@ export const deepDives: DeepDive[] = [
         tradeoff:
           'Giving Gemini structured output (pre-computed Pandas DataFrames) is more engineering up front but produces accurate insights. Giving it raw data is faster to build but produces hallucinated numbers, which in a business intelligence context is worse than no output at all. A wrong churn score is not a bug; it is a business decision made on bad data.',
         call:
-          'Hard split: Pandas handles every calculation (RFM segmentation, cohort retention, churn model training, revenue attribution). Gemini receives only the validated, structured output and generates narrative: what the segments mean, which cohorts are underperforming, what the churn risk profile implies for next quarter\'s retention spend. The LLM never generates a number; it explains the numbers Python generated.',
+          'Hard split: Pandas handles every calculation (RFM segmentation, cohort retention, churn model training, revenue attribution). Gemini receives only the validated, structured output and generates narrative: what the segments mean, which cohorts are underperforming, what the churn risk profile implies for next quarter’s retention spend. The LLM never generates a number; it explains the numbers Python generated.',
         result:
-          'AUC 0.82 on the churn model, validated against held-out test data, not hallucinated. Gemini\'s narrative layer translated the statistical output into plain-English recommendations that a non-technical exec could act on without a data analyst intermediary.',
+          'AUC 0.82 on the churn model, validated against held-out test data, not hallucinated. Gemini’s narrative layer translated the statistical output into plain-English recommendations that a non-technical exec could act on without a data analyst intermediary.',
       },
       {
         title: 'Dashboard over report',
@@ -877,7 +879,7 @@ export const deepDives: DeepDive[] = [
         tradeoff:
           'PDF reports are consumed once and filed. Dashboards get interrogated: a CFO can filter by segment, drill into a specific cohort, or rerun the churn view for just the high-LTV customers. But dashboards require infrastructure and trust. If the server is down or the exec does not know how to use it, the whole product fails silently.',
         call:
-          'Dashboard, because the analysis is most valuable when it is explorable. I bet on Streamlit\'s low floor: the UI is simple enough that non-technical users navigate it without training. I added Plotly charts with hover tooltips so the data speaks without needing a walkthrough. The PDF export button is in the roadmap; it is a lower priority than making the live view genuinely useful first.',
+          'Dashboard, because the analysis is most valuable when it is explorable. I bet on Streamlit’s low floor: the UI is simple enough that non-technical users navigate it without training. I added Plotly charts with hover tooltips so the data speaks without needing a walkthrough. The PDF export button is in the roadmap; it is a lower priority than making the live view genuinely useful first.',
         result:
           '95% reporting time reduction: the 4-hour Excel workflow runs in under 5 minutes on the same dataset. 96K+ customer profiles processed in a single pipeline run with no manual intervention.',
       },
@@ -902,7 +904,7 @@ export const deepDives: DeepDive[] = [
     ],
     retro: [
       'Test the dashboard with a non-technical user before calling it done. I validated the numbers but not the experience. The first external demo revealed that the segment naming ("Champions," "At Risk") was obvious to me and opaque to someone who had not read the RFM literature.',
-      'The churn model needs external validation before the AUC gets presented as a business metric. 0.82 on my test split is a technical result; what matters is whether the model\'s predictions actually drove a different retention action. That feedback loop requires a live integration, not a retrospective analysis.',
+      'The churn model needs external validation before the AUC gets presented as a business metric. 0.82 on my test split is a technical result; what matters is whether the model’s predictions actually drove a different retention action. That feedback loop requires a live integration, not a retrospective analysis.',
       'The PDF export belongs in v1, not the roadmap. Execs share deliverables by email; a Streamlit URL does not travel. I optimized for the tool I found more interesting to build, not the format the user would actually distribute.',
     ],
     cta: {
@@ -918,11 +920,12 @@ export const deepDives: DeepDive[] = [
   // ==========================================================
   {
     slug: 'squirrel',
+    buildLabel: 'What we built',
     subtitle:
       'A codebase intelligence tool that gives you plain-English answers about any GitHub repo, and why the naive approach of dumping the whole repo into the context window does not survive contact with a real codebase.',
     stack: ['React', 'FastAPI', 'OpenAI', 'Embeddings', 'Python'],
     myRole: [
-      'Product lead on a two-person team, a friend and me. I defined the scope, public GitHub repos first with private repos as the v2 target, built the extraction and Q&A pipeline, and ran it against real repositories to validate that the answers were actually useful, not just grammatically plausible.',
+      'Product manager on a two-person team, a friend and me. My friend was the developer and wrote the code. I did the product work around it: the research, the scope (public GitHub repos first, private repos as the v2 target), and checking the answers on real repositories, so they were useful and not just plausible.',
       'Two people is the smallest team that still forces real product arguments, and we had them. The biggest was extraction depth versus shipping speed: the naive full-repo approach was simpler and faster to ship, the structured extraction layer was more engineering with a payoff we could only argue for. We settled it the honest way, ran the naive version against a real 50K-line codebase, and watched it collapse. Disagreements ended with evidence, not with whoever talked longer.',
     ],
     architecture: {
@@ -979,13 +982,13 @@ export const deepDives: DeepDive[] = [
     },
     decisions: [
       {
-        title: 'Extract structure; don\'t rely on the context window',
+        title: 'Extract structure; don’t rely on the context window',
         setup:
           'The naive implementation of a codebase Q&A tool is to clone the repo, concatenate every file, and send the whole thing to the LLM. This works on toy repositories. On a real codebase with 50K+ lines, it fails immediately: most models hit context limits, latency is multi-second, and the signal-to-noise ratio collapses because the model is swimming in irrelevant code.',
         tradeoff:
           'Structured extraction (parse functions, classes, imports, file relationships) is more engineering but produces a compact, queryable representation of the codebase. Raw concatenation is simpler to build but only works on repos small enough to fit in a context window, which excludes most interesting targets. The extraction approach trades build time for accuracy and scale.',
         call:
-          'Build the extraction layer first. For each file in a repo, extract: function and class names, their docstrings and signatures, import relationships, and the file\'s role in the dependency graph. That structured metadata is what the embedding index is built on. The LLM answers questions against retrieved chunks of that index, not against the raw codebase. This means the accuracy of answers depends on the quality of extraction, which is testable, unlike raw context window stuffing.',
+          'Build the extraction layer first. For each file in a repo, extract: function and class names, their docstrings and signatures, import relationships, and the file’s role in the dependency graph. That structured metadata is what the embedding index is built on. The LLM answers questions against retrieved chunks of that index, not against the raw codebase. This means the accuracy of answers depends on the quality of extraction, which is testable, unlike raw context window stuffing.',
         result:
           'Multi-language support across 11 languages (Python, JS, TS, Go, Java, Rust, and more) because the extraction layer uses language-specific parsers, not a generic LLM prompt. Each parser produces the same structured output regardless of syntax. Answers are grounded in real file paths, function names, and class hierarchies rather than LLM confabulation.',
       },
@@ -1019,8 +1022,8 @@ export const deepDives: DeepDive[] = [
       { stat: '0', label: 'Invented file paths returned, by construction: the validator blocks any path missing from the repo' },
     ],
     retro: [
-      'I built the extraction engine before validating that users found the Q&A answers useful. The right sequence is: get one user to ask ten real questions about a codebase they know, evaluate whether the answers save them time, then build the infrastructure that enables that experience at scale. I did it backwards.',
-      'Multi-language support sounds impressive; Python, JS, and TypeScript handle 90% of the real use cases and the other 8 languages are undertested. I should have shipped 3-language support with high confidence rather than 11-language support with mixed accuracy.',
+      'We built the extraction engine before I had validated that users found the Q&A answers useful. The right sequence is: get one user to ask ten real questions about a codebase they know, evaluate whether the answers save them time, then build the infrastructure that enables that experience at scale. I sequenced it backwards.',
+      'Multi-language support sounds impressive; Python, JS, and TypeScript handle 90% of the real use cases and the other 8 languages are undertested. I should have scoped 3-language support with high confidence rather than 11-language support with mixed accuracy.',
       'Private repo support is the actual product. Public GitHub repos are convenient for demos; the onboarding pain I was solving lives in private, company-owned codebases. I scoped to public repos for the MVP, which is the right call, but the roadmap should have been named and sequenced from day one rather than treated as a future consideration.',
     ],
     cta: {
@@ -1039,7 +1042,7 @@ export const deepDives: DeepDive[] = [
       'A hiring-tournament brief asked for two enriched CSV columns. I shipped a client-side data pipeline and a full asset-intelligence dashboard, solo, and still exported the exact clean CSV the minimum tier asked for.',
     stack: ['React', 'Vite', 'Tailwind CSS', 'PapaParse', 'Custom SVG charts'],
     myRole: [
-      'A solo Optimal Tier submission to Equiply\'s hiring tournament. I treated the deliberately underspecified brief as a product exercise rather than a data-cleaning task: decide what the end user of this data actually needs, build the smallest version of that, and still hand back the exact artifact the minimum tier required.',
+      'A solo Optimal Tier submission to Equiply’s hiring tournament. I treated the deliberately underspecified brief as a product exercise rather than a data-cleaning task: decide what the end user of this data actually needs, build the smallest version of that, and still hand back the exact artifact the minimum tier required.',
     ],
     architecture: {
       person: 'Operations team',
@@ -1117,7 +1120,7 @@ export const deepDives: DeepDive[] = [
         tradeoff:
           'Dropping unreadable rows keeps the dataset pure but shrinks it. Filling them silently keeps the dataset complete but poisons trust in every other row, because a reader can no longer tell which dates are real.',
         call:
-          'Graceful degradation with visible confidence scoring: unreadable serials get a placeholder date so nothing crashes, but the row\'s confidence score drops to 30% and the dashboard visually flags it for human audit. A Data Health KPI puts the honest number front and center.',
+          'Graceful degradation with visible confidence scoring: unreadable serials get a placeholder date so nothing crashes, but the row’s confidence score drops to 30% and the dashboard visually flags it for human audit. A Data Health KPI puts the honest number front and center.',
         result:
           '48% of rows flagged for human review instead of passing as fact. The dashboard tells you what it knows and, just as loudly, what it does not.',
       },

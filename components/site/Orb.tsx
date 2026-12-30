@@ -43,9 +43,9 @@ const STATE_PARAMS: Record<OrbState, Params> = {
 // size: fraction of the orb. fx/fy: Lissajous frequencies. travel: max offset as a fraction of the orb.
 const BLOBS = [
   { color: 'var(--burgundy)', size: 0.9, fx: 0.7, fy: 0.9, phase: 0, travel: 0.2, opacity: 1 },
-  { color: 'var(--burgundy-bright)', size: 0.66, fx: 1.1, fy: 0.6, phase: 1.7, travel: 0.24, opacity: 0.9 },
-  { color: 'var(--camel)', size: 0.5, fx: 0.5, fy: 1.3, phase: 3.1, travel: 0.26, opacity: 0.75 },
-  { color: 'var(--beige)', size: 0.28, fx: 1.3, fy: 0.8, phase: 4.4, travel: 0.18, opacity: 0.45 },
+  { color: '#b23a48', size: 0.66, fx: 1.1, fy: 0.6, phase: 1.7, travel: 0.24, opacity: 0.9 },
+  { color: '#c19a6b', size: 0.5, fx: 0.5, fy: 1.3, phase: 3.1, travel: 0.26, opacity: 0.75 },
+  { color: '#e8dcc8', size: 0.28, fx: 1.3, fy: 0.8, phase: 4.4, travel: 0.18, opacity: 0.45 },
 ] as const;
 
 const SHAKE_SECONDS = 0.5;
@@ -189,7 +189,7 @@ export default function Orb({
         <div
           className="absolute inset-0 overflow-hidden rounded-full [isolation:isolate]"
           style={{
-            background: 'radial-gradient(circle at 50% 58%, rgb(var(--burgundy-rgb) / 0.55), rgb(var(--ink-rgb)) 72%)',
+            background: 'radial-gradient(circle at 50% 58%, rgb(var(--burgundy-rgb) / 0.55), #0a0908 72%)',
             WebkitMaskImage: '-webkit-radial-gradient(white, black)',
           }}
         >
@@ -219,8 +219,8 @@ export default function Orb({
           <div
             className="absolute inset-0 rounded-full"
             style={{
-              background: 'radial-gradient(circle at 32% 24%, rgb(var(--beige-rgb) / 0.2), transparent 36%)',
-              boxShadow: 'inset 0 0 0 1px rgb(var(--beige-rgb) / 0.14), inset 0 -6.7cqi 13cqi rgb(var(--ink-rgb) / 0.5)',
+              background: 'radial-gradient(circle at 32% 24%, rgb(232 220 200 / 0.2), transparent 36%)',
+              boxShadow: 'inset 0 0 0 1px rgb(232 220 200 / 0.14), inset 0 -6.7cqi 13cqi rgb(10 9 8 / 0.5)',
             }}
           />
         </div>

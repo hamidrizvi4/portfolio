@@ -81,7 +81,7 @@ export default function Preloader() {
     <div
       ref={rootRef}
       aria-hidden="true"
-      className={`preloader fixed inset-0 z-[100] grid place-items-center bg-beige ${phase === 'opening' ? 'pointer-events-none' : ''}`}
+      className={`preloader fixed inset-0 z-[100] grid place-items-center bg-[#e8dcc8] ${phase === 'opening' ? 'pointer-events-none' : ''}`}
     >
       <svg
         viewBox="0 0 48 48"

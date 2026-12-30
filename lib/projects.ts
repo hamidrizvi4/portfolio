@@ -22,6 +22,8 @@ export interface Shot {
   ratio?: number;
   /** false: case study only, left out of the home "Up close" strip. */
   upClose?: boolean;
+  /** What to look at, in a few words. Shown under the shot in "Up close". */
+  caption?: string;
 }
 
 /** The hero film on a case study: components/work/ProjectFilm.tsx. */
@@ -75,11 +77,13 @@ export const projects: Project[] = [
     details: [
       {
         src: '/work/lextrack/ai-metadata.png',
+        caption: 'One sentence to a full configuration',
         alt: 'AI metadata enrichment feature: a user describes their restaurant in one line, the system generates the configuration with suggested fields, and the reservation app renders a live preview.',
         ratio: 2032 / 1008,
       },
       {
         src: '/work/lextrack/poster.jpeg',
+        caption: 'The capstone poster at NYU Tandon',
         alt: 'LexTrack AI capstone poster: sponsor vision, project scope, key findings, the reservation app user workflow, and the pricing model.',
         ratio: 1179 / 860,
       },
@@ -92,7 +96,7 @@ export const projects: Project[] = [
     role: 'Solo build, evaluation, and audit',
     category: 'Multi-agent triage, scored against hand labels',
     tier: 'featured',
-    note: "Independent portfolio project, not affiliated with or endorsed by Anthropic. Built entirely on Anthropic's public developer documentation. Tickets are synthetic and the labels are mine.",
+    note: "Independent portfolio project, not affiliated with or endorsed by Anthropic. Built entirely on Anthropic’s public developer documentation. Tickets are synthetic and the labels are mine.",
     film: {
       src: '/work/triage/film.mp4',
       small: '/work/triage/film-small.mp4',
@@ -115,16 +119,19 @@ export const projects: Project[] = [
     details: [
       {
         src: '/work/triage/intro.jpg',
+        caption: 'Code picks the route, not the model',
         alt: 'Triage Control’s intro page: “Resolves what the docs answer. Routes what they can’t.” Beside it, a ticket runs through search_docs and check_status to route(), scores 0.87 and is auto-resolved.',
         ratio: 2400 / 1500,
       },
       {
         src: '/work/triage/evaluation.jpg',
+        caption: 'Every eval run, misses in red',
         alt: 'Evaluation section, “Scored against hand labels, including what didn’t work”: every run as one square, 5 of them red for answers that should have gone to a person, above 93.1% must-escalate recall, 1.7 unsafe auto-resolves per run, 84.7% precision, and 26.7% coverage.',
         ratio: 2400 / 1500,
       },
       {
         src: '/work/triage/dashboard.jpg',
+        caption: 'Confidence against the 0.80 line',
         alt: 'Dashboard: 37 of 40 runs completed, 37.5% auto-resolved, 62.5% sent to a person, 58.9 seconds average time to draft, and a chart of confidence ticket by ticket against the 0.80 line.',
         ratio: 2400 / 1500,
       },
@@ -180,16 +187,19 @@ export const projects: Project[] = [
     details: [
       {
         src: '/work/residenceos/home.jpg',
+        caption: 'What is due, on a map',
         alt: 'ResidenceOS homepage: “One list, every Monday, for every building you manage”, beside a night map of Manhattan with the community districts whose gas certifications are due on December 31, 2026.',
         ratio: 2400 / 1500,
       },
       {
         src: '/work/residenceos/this-week.jpg',
+        caption: 'The weekly list',
         alt: 'This week, for a firm with four buildings: 1 deadline overdue, 21 due soon, a year-ahead grid by building, and what is waiting for a person to confirm.',
         ratio: 2400 / 1500,
       },
       {
         src: '/work/residenceos/document-check.jpg',
+        caption: 'Prompt injection, caught and shown',
         alt: 'A gas inspection report with a hidden prompt injection. The app lists each line “of the kind used to trick a computer”, says it did not act on any of it, and leaves the document for a person to check.',
         ratio: 2400 / 1500,
       },
@@ -244,16 +254,19 @@ export const projects: Project[] = [
     details: [
       {
         src: '/work/quadtax/landing.jpg',
+        caption: 'Papers in, tax return out',
         alt: 'QuadTax landing page: “Your papers in. Your US tax return out.”, beside a passport, W-2, I-20, I-94 and 1042-S.',
         ratio: 2400 / 1500,
       },
       {
         src: '/work/quadtax/papers.jpg',
+        caption: 'Five papers read in one drop',
         alt: 'Step one, “Add your papers”: a passport, I-94, I-20, W-2 and 1042-S, all read.',
         ratio: 2400 / 1500,
       },
       {
         src: '/work/quadtax/forms-ready.jpg',
+        caption: 'Forms ready to sign and mail',
         alt: 'Step three, “Your forms are ready”: a $511 federal refund and a $319 New York refund, each with its PDF, mailing address, and checklist.',
         ratio: 2400 / 1500,
       },
@@ -311,7 +324,7 @@ export const projects: Project[] = [
     slug: 'squirrel',
     title: 'Squirrel AI',
     year: '2025',
-    role: '2-person team',
+    role: 'Product manager · 2-person team',
     category: 'Codebase Q&A with validated citations',
     tier: 'earlier',
     hero: {
