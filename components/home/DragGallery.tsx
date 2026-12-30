@@ -152,8 +152,8 @@ export default function DragGallery() {
               sizes="(min-width: 768px) 50vw, 90vw"
               className="aspect-[var(--r)] h-[clamp(300px,37.5vw,550px)]"
             />
-            <figcaption className="label mt-3">
-              ({pad(i + 1)}) {project.title} · Detail
+            <figcaption className="label mt-3 max-w-[calc(100vw-2*var(--gutter))]">
+              ({pad(i + 1)}) {project.title} · {shot.caption}
             </figcaption>
           </figure>
         ))}

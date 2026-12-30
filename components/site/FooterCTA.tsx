@@ -69,7 +69,7 @@ export default function FooterCTA() {
             onPointerLeave={release}
             className="group relative inline-block font-display text-[clamp(3.5rem,12vw,11rem)] italic leading-[0.95] tracking-[-0.03em] text-beige"
           >
-            Let&apos;s build it.
+            Let’s build it.
             <span
               aria-hidden="true"
               className="absolute bottom-[0.06em] left-0 h-[2px] w-full origin-left scale-x-0 bg-burgundy-bright transition-transform duration-slow ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100"

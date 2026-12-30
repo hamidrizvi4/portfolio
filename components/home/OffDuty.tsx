@@ -60,16 +60,16 @@ function NajdorfBoard() {
               <div
                 key={square}
                 aria-hidden="true"
-                className={`relative grid aspect-square place-items-center font-['Apple_Symbols','Segoe_UI_Symbol','Noto_Sans_Symbols_2',serif] text-[10cqw] leading-none text-ink ${light ? 'bg-beige' : 'bg-camel'}`}
+                className={`relative grid aspect-square place-items-center font-['Apple_Symbols','Segoe_UI_Symbol','Noto_Sans_Symbols_2',serif] text-[10cqw] leading-none text-ink ${light ? 'bg-[#e8dcc8]' : 'bg-[#c19a6b]'}`}
               >
                 {LAST_MOVE.has(square) && <span className="absolute inset-0 bg-burgundy-bright/40" />}
                 {f === 0 && (
-                  <span className={`absolute left-[6%] top-[3%] font-mono text-[3.2cqw] ${light ? 'text-camel-dim' : 'text-beige'}`}>
+                  <span className="absolute left-[6%] top-[3%] font-mono text-[3.2cqw] text-ink/75">
                     {8 - r}
                   </span>
                 )}
                 {r === 7 && (
-                  <span className={`absolute bottom-[3%] right-[6%] font-mono text-[3.2cqw] ${light ? 'text-camel-dim' : 'text-beige'}`}>
+                  <span className="absolute bottom-[3%] right-[6%] font-mono text-[3.2cqw] text-ink/75">
                     {FILES[f]}
                   </span>
                 )}
@@ -113,7 +113,7 @@ export default function OffDuty() {
 
   return (
     <section aria-labelledby="offduty-label" className="container-site mt-section">
-      <SectionHeader id="offduty-label" label="[ Off duty ]" />
+      <SectionHeader id="offduty-label" label="[05] Off duty" />
 
       <div className="mt-10 grid gap-12 md:grid-cols-12">
         <div className="md:col-span-8">

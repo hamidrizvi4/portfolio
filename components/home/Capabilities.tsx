@@ -2,9 +2,8 @@
  * Capabilities.tsx
  *
  * "What I do": four numbered capabilities, each linking to the project that
- * proves it. Desktop: hover or keyboard focus rotates the arrow and slides
- * the description in (opacity + transform only; the description always holds
- * its space, so nothing reflows). Phones: descriptions always visible.
+ * proves it. Descriptions are always visible, so a skim reads the claim and
+ * its proof together.
  * Each claim is backed by lib/hamid-knowledge.md.
  */
 
@@ -57,7 +56,7 @@ export default function Capabilities() {
               <span className="font-display text-[clamp(1.9rem,4vw,3.4rem)] leading-none text-beige transition-colors duration-base group-hover:text-burgundy-bright group-focus-visible:text-burgundy-bright">
                 {c.name}
               </span>
-              <span className="transition duration-base ease-out md:-translate-x-3 md:opacity-0 md:group-hover:translate-x-0 md:group-hover:opacity-100 md:group-focus-visible:translate-x-0 md:group-focus-visible:opacity-100 motion-reduce:md:translate-x-0">
+              <span>
                 <span className="block leading-relaxed text-beige/90">{c.body}</span>
                 <span className="label mt-2 block">See it in {c.proof.label} →</span>
               </span>

@@ -3,7 +3,7 @@
  *
  * LexTrack AI, presented as work experience rather than a project: it is the
  * one production deployment, so it leads the page.
- * Two roles, each with the outcome Hamid owned, plus the CEO's reference.
+ * Two roles, each with the outcome Hamid owned, plus the CEO’s reference.
  * Copy is sourced from lib/hamid-knowledge.md.
  */
 
@@ -20,7 +20,7 @@ const ROLES = [
   {
     title: '[Capstone Project] Lead AI Developer & Product Manager',
     period: 'Sep — Dec 2025',
-    body: "Led 3 engineers and a designer. 25+ merchant interviews showed they wouldn't trust config they couldn't verify, so I went hybrid: deterministic rules for every field with one right answer, Gemini only for the ambiguous rest. Onboarding fell from 30 minutes to 5.",
+    body: "Led 3 engineers and a designer. 25+ merchant interviews showed they wouldn’t trust config they couldn’t verify, so I went hybrid: deterministic rules for every field with one right answer, Gemini only for the ambiguous rest. Onboarding fell from 30 minutes to 5.",
   },
 ];
 

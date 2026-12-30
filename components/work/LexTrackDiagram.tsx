@@ -3,7 +3,7 @@
  *
  * The LexTrack architecture as HTML instead of an ASCII <pre>, so it reflows
  * to one column on phones and reads as text to a screen reader. Colour is
- * ownership: camel is deterministic code, burgundy is the model, beige is
+ * ownership: blue is deterministic code, red is the model, white is
  * the merchant. A dashed border marks what I added in production as an
  * intern. Each "Decision 0n" tag jumps to the decision that explains the
  * box. Facts come from lib/hamid-knowledge.md.
@@ -70,7 +70,7 @@ export default function LexTrackDiagram() {
               {FALLBACK.map((step, n) => (
                 <li key={step} className="flex items-baseline gap-3">
                   <span className="label w-4">{n + 1}</span>
-                  <span className={n === FALLBACK.length - 1 ? 'text-camel' : 'text-beige'}>{step}</span>
+                  <span className={n === FALLBACK.length - 1 ? 'text-code' : 'text-beige'}>{step}</span>
                 </li>
               ))}
             </ol>
