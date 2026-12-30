@@ -29,7 +29,7 @@ const CAPABILITIES = [
   },
   {
     name: 'Product engineering',
-    body: 'Scope the smallest version that ships, put it in front of real users, and let where they hesitate set the next cut.',
+    body: 'Find the real constraint, scope the smallest version that solves it, ask people only what the software cannot work out itself, and say plainly what it does not do yet.',
     proof: { label: 'QuadTax', href: '/work/quadtax' },
   },
 ];

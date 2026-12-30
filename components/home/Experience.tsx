@@ -15,10 +15,10 @@ const ROLES = [
   {
     title: 'AI/ML Product Engineering Intern',
     period: 'Feb — May 2026',
-    body: 'Built the eval framework (LLM-as-judge plus deterministic precision and recall checks) that picked the production models across frontier, open-weight, and Chinese-lab options; designed a 3-layer fallback that cut inference cost 40% at sub-2s p95 and 99.5% uptime across B2B deployments; and built the production RAG pipelines behind them.',
+    body: 'Designed a 3-layer fallback in TypeScript that cut inference cost 40% at sub-2s p95 and 99.5% uptime across B2B deployments. Benchmarked GPT-4, Claude, Gemini, and open-weight models (DeepSeek, Qwen) on precision, recall, latency, and cost; the team used the results to choose its production models. Built and tuned the production RAG pipelines.',
   },
   {
-    title: '[Capstone Project] Lead AI Developer & Product Manager',
+    title: '[Capstone Project] Product Manager & Developer',
     period: 'Sep — Dec 2025',
     body: "Led 3 engineers and a designer. 25+ merchant interviews showed they wouldn’t trust config they couldn’t verify, so I went hybrid: deterministic rules for every field with one right answer, Gemini only for the ambiguous rest. Onboarding fell from 30 minutes to 5.",
   },

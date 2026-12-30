@@ -17,16 +17,16 @@ export const profile = {
   resume: '/Hamid-Rizvi-Resume.pdf',
 
   // Status line for the contact page
-  availability: "NYU ’26, open to AI Engineer, Forward Deployed Engineer, and Product Engineer roles, including agent and eval work. Available now.",
+  availability: "NYU ’26, open to AI Engineer, Forward Deployed Engineer, and Product Engineer roles, including agent and eval work. Based in New York, open to relocation. Available now.",
 
-  // Work authorization, exactly as the résumé states it.
+  // Work authorization. Not on the current résumé; Hamid confirmed this wording earlier.
   workAuth: 'F-1 OPT, STEM OPT eligible through 2029',
 
   // /about, one entry per paragraph. Every claim traces to lib/hamid-knowledge.md.
   bio: [
     'I build LLM systems that treat model output as untrusted input: I decide what the model, deterministic code, and human review each handle, then prove it with evals and measured results.',
-    'At LexTrack AI, a 1-click app builder, I worked in production as an intern: an eval framework that picked the production models on quality and cost, a 3-layer fallback that cut inference cost 40% at sub-2s p95 and 99.5% uptime across B2B deployments, and the RAG pipelines behind them. Before that, as capstone lead, I took a hybrid rules-plus-LLM reservation template from zero to 50+ active users.',
-    'On my own I have built a support agent with a labeled evaluation and two multi-agent designs, each measured; ResidenceOS, where a model reads NYC inspection reports but versioned code computes the legal deadlines (pre-launch, no customers yet); and QuadTax, a tax engine where the model never touches the math.',
+    'At LexTrack AI, a 1-click app builder, I worked in production as an intern: benchmarks the team used to choose its production models, a 3-layer fallback that cut inference cost 40% at sub-2s p95 and 99.5% uptime across B2B deployments, and the RAG pipelines behind them. Before that, as capstone product manager and developer, I took a hybrid rules-plus-LLM reservation template from zero to 50+ active users.',
+    'On my own I have built a support agent with a labeled evaluation and two multi-agent designs, each measured; ResidenceOS, where a model reads NYC inspection reports but plain code works out the legal deadlines (pre-launch, no customers yet); and QuadTax, where AI reads the tax papers but never calculates the tax.',
     'Background: a B.Tech in Computer Science (cloud computing) and an M.S. in Management of Technology from NYU. The product side is real too: I run my own discovery and scoping, which is why I can sit with a customer, find the actual constraint, and build the system that fixes it.',
   ],
 } as const;
@@ -46,26 +46,25 @@ export const caseStudies: CaseStudy[] = [
   {
     id: 'lextrack',
     problem: 'SMB restaurants needed SevenRooms-grade reservation systems but could not afford them, and existing no-code tools required 30+ minutes of manual metadata config per merchant, killing time-to-value before users even saw the product.',
-    build: 'As capstone lead: a zero-to-one reservation template inside a 1-click no-code platform, with deterministic rules for every field that has one right answer and Gemini only for the ambiguous rest. 80+ metadata fields across 11 categories, generated from a single prompt. As an intern: an eval framework for production model selection, a 3-layer fallback architecture in TypeScript, and the production RAG pipelines behind LexTrack’s B2B deployments.',
+    build: 'As capstone lead: a zero-to-one reservation template inside a 1-click no-code platform, with deterministic rules for every field that has one right answer and Gemini only for the ambiguous rest. 80+ metadata fields across 11 categories, generated from a single prompt. As an intern: benchmarks for production model selection, a 3-layer fallback architecture in TypeScript, and the production RAG pipelines behind LexTrack’s B2B deployments.',
     impact: [
       'Capstone: 25+ merchant interviews showed merchants distrusted AI-generated config they could not verify, so I kept the architecture hybrid, and replaced a multi-step wizard with one prompt plus a review screen: onboarding cut 80% (30 min to 5 min)',
       'Capstone: 0 to 50+ active users in 8 weeks, 85% weekly retention, 4.2/5 CSAT, and 70% lower LLM cost than the all-LLM prototype through caching and fallback logic',
-      'Intern: built an eval framework combining LLM-as-judge scoring with deterministic precision and recall checks, and used it to benchmark frontier (GPT-4, Claude, Gemini), open-weight, and Chinese-lab models; the results picked the production models on quality and cost',
+      'Intern: benchmarked GPT-4, Claude, Gemini, and open-weight models (DeepSeek, Qwen) on precision, recall, latency, and cost; the team used the results to choose its production models',
       'Intern: designed a 3-layer fallback architecture in TypeScript (primary model, cached response, deterministic default) that cut inference cost 40% while holding sub-2s p95 latency and 99.5% uptime across B2B deployments',
       'Intern: built and tuned the production RAG pipelines behind those deployments, grounding generated output in retrieved project context',
     ],
   },
   {
     id: 'residenceos',
-    problem: "New York apartment buildings run on overlapping deadlines, each on its own clock: gas piping (LL152), facades (LL11), emissions (LL97), energy reports, boilers, elevators, registration. One missed gas filing can cost $5,000, and a late facade report costs $1,000 a month. A firm with 5 to 50 buildings has all of these and no compliance department. The common miss is not the inspection. It is the filing that proves it happened.",
-    build: "A compliance desk. Every Monday the firm gets one list: what is due, what proof is missing, and who to call. Someone uploads or emails in a report, a model quotes the facts printed on it, and nothing counts until a person at the firm confirms it. Due dates come from a versioned TypeScript rule table built on the city’s published schedule, never from the model or the document. An inspection report alone does not close a gas deadline; the filing confirmation does.",
+    problem: 'New York apartment buildings answer to more than a dozen kinds of city deadline: gas piping, facades, boilers, elevators, energy, bedbug reports, tenant notices. Each runs on its own clock. Firms with 5 to 50 buildings usually have one person who does it on top of another job, with the proof scattered across inboxes. And an inspection is not a filing: when the city sends a violation, the firm needs proof that the certification was submitted, and what it often has is the plumber’s report. One missed gas filing can cost $5,000.',
+    build: 'A compliance desk that answers three questions, in this order: what is due and when, what proof is missing, and who to call. It works out each building’s deadlines from the city’s rules, reads uploaded or emailed inspection reports, and keeps the proof of filing ready to send. Also built: city violations from public records, a proof binder as one PDF, January tenant notices, full data export, and a console for setup staff that opens only when the customer allows it.',
     impact: [
-      'A deterministic deadline engine for 12 kinds of deadline. For gas piping, the common "inspection date + 4 years" logic gave the wrong legal deadline for 2 of 3 test buildings, because DOB runs a rotating district schedule',
-      'Every date is read twice, once from the text and once from the page image. When the two differ, the app asks instead of choosing',
-      'Prompt injection has nowhere to go: the model can only answer typed questions or quote the page, and planted instructions are flagged in red',
-      'A date is official only when a person at the firm confirms it. The database refuses everyone else, including our own setup staff',
-      'Narrowed from an all-in-one platform to compliance only, at one published price: $19 per building per month, $149 minimum',
-      'Status: live demo, pre-launch, no paying customers yet. All data is made up',
+      'A deadline engine for 13 types of city deadline. The common "date + 4 years" logic for gas inspections was wrong for 2 of 3 test buildings, because the city runs a rotating district schedule',
+      'The city’s gas schedule was checked against 110,668 published violations, and all 18 districts agreed',
+      'Nothing counts until a person at the firm approves it. On 32 held-out synthetic documents the reader got 98% of fields right and caught all 7 prompt-injection files',
+      'Customer data is isolated with row-level security on all 43 tables, tested by about 200 attack checks',
+      'Cut from an all-in-one tool to one buyer and one job, at one published price: $19 per building per month, $149 minimum',
     ],
     links: [
       { label: 'When is your LL152 gas certification due? Look at the district, not the last inspection', url: 'https://residencesystem.vercel.app/writing/ll152-nyc-compliance-deadline' },
@@ -88,15 +87,15 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: 'quadtax',
-    problem: 'There are nearly 1.2 million international students in the US, and nonresident students on F and J visas file a Form 8843 even with no income. TurboTax does not file nonresident returns, the specialist tools still mean 35+ minutes of copying numbers off a W-2, treaty rules differ by country, and many students never learn their employer withheld FICA tax that IRC § 3121(b)(19) says it should not have.',
-    build: 'A Next.js and FastAPI app in three steps: drop in your papers, answer what they do not say, then print, sign, and mail. A vision model reads the passport, I-94, I-20, W-2, 1042-S, and 1099 into typed fields the filer checks. After that no model is involved: deterministic Python decides residency, applies treaty rules for 66 countries, each verified against IRS Publication 901, computes every figure, and fills the federal and New York forms.',
+    problem: 'Most international students file as nonresidents, which means different forms and rules from US residents. The right answer depends on visa type, days in the country, home country, tax treaty, and type of income. Even students with no income usually have to send in Form 8843. Some also had Social Security and Medicare tax withheld that they never owed, and getting it back takes a separate claim.',
+    build: 'A web app that turns the papers a filer already has, such as a W-2, passport, and I-94, into completed federal and New York forms, ready to sign and mail. It has three screens: Documents, Details, and Forms. AI only sorts the text of a document into fields; plain Python does all the tax math. It fills 14 official forms, including Form 1040-NR, Form 8843, the Social Security refund claim, and New York’s IT-203.',
     impact: [
-      'Drew a hard line: the model only copies what a document says, and plain Python does the tax, so no figure can be hallucinated. The endpoint that computes a return cannot call a model at all',
-      'A typical student answers 6 to 8 short questions. About 22 personal details and every W-2 and 1042-S amount are read from the papers and shown for checking',
-      'Stops instead of guessing: a treaty it does not cover, a dual-status year, or a missing travel date ends with a reason, not a number',
-      'Ran a 5-person beta on real documents that drove two major iteration cycles on the intake flow',
-      'Filing time from 35 min to under 10 in self-testing only; timing data from real users is the next validation step',
-      'Claims back Social Security and Medicare tax withheld against IRC § 3121(b)(19), with Forms 843 and 8316 filled in',
+      'The language model only reads documents. Plain Python computes every figure, across 14 federal and New York forms and 65 tax treaties',
+      'A typical student answers 6 to 8 questions. Most personal details and every W-2 and 1042-S amount come from the papers, and can be corrected before anything is calculated',
+      'Every box on a W-2, 1042-S, and 1099 is read a second time without AI. On 146 difficult test documents, values read correctly rose from 96.4% to 99.8%',
+      'Identity numbers are masked before any text reaches the model, and finished forms are encrypted and deleted after 24 hours',
+      '944 automated tests, with eight full returns checked against hand-worked values',
+      'Status: a working prototype. All test documents were computer-made, and real-world samples come next',
     ],
   },
   {
@@ -146,7 +145,7 @@ export const experience = [
   },
   {
     company: 'LexTrack AI',
-    role: 'Lead AI Developer & Product Manager (capstone)',
+    role: 'Product Manager & Developer (capstone)',
     period: 'Sep 2025 - Dec 2025',
     location: 'New York, NY',
   },
@@ -188,19 +187,19 @@ export const testimonials = [
 // ============================================
 export const skills = [
   {
-    group: 'AI and LLM systems',
-    items: ['LLMs (GPT-4, Claude, Gemini, Qwen, open-weight)', 'Agents and tool calling', 'Multi-agent orchestration', 'MCP', 'RAG', 'LLM-as-judge evals', 'Labeled evals (bootstrap CIs)', 'LLM judge validation', 'Precision and recall', 'Model benchmarking', 'Embeddings and vector search (pgvector)', 'Prompt engineering', 'Structured outputs (Pydantic)', 'Human-in-the-loop', 'Prompt-injection defense'],
+    group: 'AI',
+    items: ['AI agents', 'Tool calling', 'Multi-agent systems', 'RAG', 'MCP', 'LLM evals', 'LLM-as-judge', 'LangGraph', 'LangChain', 'Prompt engineering', 'Structured outputs', 'Vector search (pgvector)', 'Guardrails', 'Prompt-injection defense'],
   },
   {
     group: 'Engineering',
-    items: ['Python', 'TypeScript', 'JavaScript', 'SQL', 'Next.js', 'React', 'Node.js', 'FastAPI', 'REST APIs', 'Supabase and Postgres', 'Row-Level Security', 'Stripe webhooks', 'Threat modeling', 'Git and GitHub', 'CI/CD', 'Docker', 'AWS (Lambda, EC2, S3, RDS)'],
+    items: ['Python', 'TypeScript', 'SQL', 'FastAPI', 'Node.js', 'Next.js', 'React', 'REST APIs', 'Postgres', 'Supabase', 'Pytest', 'CI/CD (GitHub Actions)', 'Docker', 'Kubernetes', 'AWS (Lambda, EC2, S3, RDS, SQS)', 'Terraform', 'Vertex AI', 'Git'],
   },
   {
-    group: 'Data and ML',
-    items: ['Pandas', 'NumPy', 'Pytest', 'OCR (Tesseract, pdfplumber)', 'ETL pipelines', 'Churn modeling', 'RFM segmentation', 'A/B testing'],
+    group: 'Tools and data',
+    items: ['Claude Code', 'Langfuse', 'Braintrust', 'Observability (tracing, audit logs)', 'OCR', 'Pandas', 'A/B testing'],
   },
   {
     group: 'Product engineering',
-    items: ['Customer discovery interviews', 'Scoping to the smallest version that ships', 'Beta testing with real users', 'Writing specs'],
+    items: ['Customer discovery interviews', 'Scoping to the smallest version that ships', 'Writing specs'],
   },
 ] as const;

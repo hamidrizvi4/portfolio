@@ -22,6 +22,7 @@ import ProjectVisual from '@/components/home/ProjectVisual';
 import SectionHeader from '@/components/home/SectionHeader';
 import LexTrackDiagram from '@/components/work/LexTrackDiagram';
 import ArchDiagram from '@/components/work/ArchDiagram';
+import ChapterBody from '@/components/work/ChapterBody';
 import Figure from '@/components/work/Figure';
 import ProjectFilm from '@/components/work/ProjectFilm';
 import ResultsTable from '@/components/work/ResultsTable';
@@ -113,6 +114,7 @@ export default function CaseStudyPage({ params }: Params) {
         </div>
       ),
     },
+    ...(dive.chapters ?? []).map((c) => ({ id: c.id, label: c.label, body: <ChapterBody chapter={c} /> })),
     {
       id: 'decisions',
       label: `Decisions (${pad(dive.decisions.length)})`,
@@ -226,7 +228,7 @@ export default function CaseStudyPage({ params }: Params) {
         title={project.title}
       >
         <p className="label mt-6">
-          [{project.year}] · {project.role} · {project.category}
+          [{project.dates ?? project.year}] · {project.role} · {project.category}
         </p>
         <p className="mt-8 max-w-4xl font-display text-[clamp(1.35rem,2.4vw,2.2rem)] leading-[1.2] text-beige">
           {dive.subtitle}

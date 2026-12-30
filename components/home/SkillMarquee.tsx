@@ -39,8 +39,10 @@ const STACK = [
   'Gemini',
   'OpenAI',
   'Claude',
-  'Pydantic',
+  'LangGraph',
   'Docker',
+  'Kubernetes',
+  'Terraform',
   'AWS',
   'Vercel',
 ];

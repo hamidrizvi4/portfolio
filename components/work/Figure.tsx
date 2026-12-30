@@ -12,14 +12,17 @@ import type { Figure as FigureData } from '@/lib/deep-dives';
 export default function Figure({ fig, className = '' }: { fig: FigureData; className?: string }) {
   return (
     <figure className={className}>
-      <div className="overflow-hidden border border-rule bg-ink-2">
+      <div
+        className={`border border-rule bg-ink-2 ${fig.kind === 'diagram' ? 'overflow-x-auto' : 'overflow-hidden'} ${fig.kind === 'phone' ? 'max-w-[20rem]' : ''}`}
+        {...(fig.kind === 'diagram' && { role: 'region', tabIndex: 0, 'aria-label': 'Diagram. Scroll sideways to see all of it.' })}
+      >
         <Image
           src={fig.src}
           alt={fig.alt}
           width={fig.width}
           height={fig.height}
-          sizes="(min-width: 768px) 66vw, 100vw"
-          className="h-auto w-full"
+          sizes={fig.kind === 'phone' ? '20rem' : fig.kind === 'diagram' ? '(min-width: 768px) 66vw, 52rem' : '(min-width: 768px) 66vw, 100vw'}
+          className={`h-auto w-full ${fig.kind === 'diagram' ? 'min-w-[52rem] md:min-w-0' : ''}`}
         />
       </div>
       {fig.caption && <figcaption className="mt-3 max-w-[68ch] text-sm leading-relaxed text-camel">{fig.caption}</figcaption>}

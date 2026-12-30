@@ -43,6 +43,8 @@ export interface Project {
   slug: string;
   title: string;
   year: string;
+  /** Exact dates, as on the résumé. Shown on the case study; rows show the year. */
+  dates?: string;
   role: string;
   /** One-line category shown in work rows. */
   category: string;
@@ -63,7 +65,7 @@ export const projects: Project[] = [
     slug: 'lextrack',
     title: 'LexTrack AI',
     year: '2025 — 2026',
-    role: 'AI/ML Product Engineering Intern · Capstone Lead AI Developer & PM',
+    role: 'AI/ML Product Engineering Intern · Capstone Product Manager & Developer',
     category: 'Production RAG, evals, and fallbacks',
     tier: 'experience',
     hero: {
@@ -93,6 +95,7 @@ export const projects: Project[] = [
     slug: 'triage',
     title: 'Claude Support Triage Agent',
     year: '2026',
+    dates: 'Nov — Dec 2026',
     role: 'Solo build, evaluation, and audit',
     category: 'Multi-agent triage, scored against hand labels',
     tier: 'featured',
@@ -159,10 +162,11 @@ export const projects: Project[] = [
     slug: 'residenceos',
     title: 'ResidenceOS',
     year: '2026',
-    role: 'Solo build',
-    category: 'Document intelligence for NYC compliance',
+    dates: 'Sep — Oct 2026',
+    role: 'Founder, with AI coding agents',
+    category: 'Compliance desk for NYC apartment buildings',
     tier: 'featured',
-    note: 'Pre-launch. The live demo runs on a made-up firm, and there are no paying customers yet.',
+    note: 'Pre-launch. The live demo runs on an invented firm, and there are no paying customers yet. Every building, person, and firm in the pictures is invented.',
     film: {
       src: '/work/residenceos/film.mp4',
       small: '/work/residenceos/film-small.mp4',
@@ -171,7 +175,7 @@ export const projects: Project[] = [
       caption: 'The firm, buildings and people are invented. The deadlines and penalties are the city’s, from NYC Department of Buildings pages.',
       text: [
         'Ever missed a deadline? One missed gas filing can cost $5,000. A late facade report costs $1,000 every month.',
-        'There are 12 kinds of deadline to track across the buildings a firm runs.',
+        'There are 13 kinds of deadline to track across the buildings a firm runs.',
         'In the first year of Local Law 97, 1,911 of 29,031 buildings did not file by the deadline.',
         'ResidenceOS is the compliance desk for New York apartment buildings: one list, every Monday.',
         'How to use it: see what is due and what comes first, then check every law for every building on one grid.',
@@ -186,39 +190,39 @@ export const projects: Project[] = [
     },
     details: [
       {
-        src: '/work/residenceos/home.jpg',
-        caption: 'What is due, on a map',
-        alt: 'ResidenceOS homepage: “One list, every Monday, for every building you manage”, beside a night map of Manhattan with the community districts whose gas certifications are due on December 31, 2026.',
-        ratio: 2400 / 1500,
+        src: '/work/residenceos/skyline.webp',
+        caption: 'The homepage, drawn live in 3D',
+        alt: 'ResidenceOS homepage: the Manhattan skyline at dusk above the name ResidenceOS and the line “The compliance desk for New York apartment buildings”.',
+        ratio: 2000 / 1149,
       },
       {
-        src: '/work/residenceos/this-week.jpg',
+        src: '/work/residenceos/this-week.webp',
         caption: 'The weekly list',
-        alt: 'This week, for a firm with four buildings: 1 deadline overdue, 21 due soon, a year-ahead grid by building, and what is waiting for a person to confirm.',
-        ratio: 2400 / 1500,
+        alt: 'This week, for a firm with four buildings: 1 deadline overdue, 21 due soon, 9 later, a year-ahead grid by building, and what is waiting for a person to confirm.',
+        ratio: 2000 / 1250,
       },
       {
-        src: '/work/residenceos/document-check.jpg',
+        src: '/work/residenceos/hostile-document.webp',
         caption: 'Prompt injection, caught and shown',
-        alt: 'A gas inspection report with a hidden prompt injection. The app lists each line “of the kind used to trick a computer”, says it did not act on any of it, and leaves the document for a person to check.',
-        ratio: 2400 / 1500,
+        alt: 'A gas certification with planted instructions. The app lists each passage “of the kind used to trick a computer” and says it did not act on any of it.',
+        ratio: 2000 / 1250,
       },
       {
-        src: '/work/residenceos/deadlines.jpg',
-        alt: 'Deadlines as a grid: four buildings down the side, 12 laws across, each marked met, upcoming, due soon, overdue, or waiting to be confirmed.',
-        ratio: 2400 / 1500,
+        src: '/work/residenceos/headline.webp',
+        alt: '“One list, every Monday, for every building you manage”, beside a city at night seen from above, with labels for the districts whose gas deadlines come next.',
+        ratio: 2000 / 1149,
         upClose: false,
       },
       {
-        src: '/work/residenceos/violations.jpg',
-        alt: 'Violations: 14 open across the portfolio by hazard class, what is owed on summonses, and which city records could not be checked.',
-        ratio: 2400 / 1500,
+        src: '/work/residenceos/year-ahead.webp',
+        alt: 'One building’s deadlines across twelve months, each marked with the day it is due.',
+        ratio: 2000 / 1250,
         upClose: false,
       },
       {
-        src: '/work/residenceos/monday.jpg',
-        alt: 'The homepage at sunrise, “Then it is Monday”, with a sample of the weekly email: what is due, what proof is missing, and who to call.',
-        ratio: 2400 / 1500,
+        src: '/work/residenceos/sign-in.webp',
+        alt: 'Sign-in form over a scene of small snow-topped brick buildings.',
+        ratio: 2000 / 1250,
         upClose: false,
       },
     ],
@@ -227,10 +231,11 @@ export const projects: Project[] = [
     slug: 'quadtax',
     title: 'QuadTax',
     year: '2026',
-    role: 'Tech and product lead · 3-person team',
-    category: 'AI tax filing, deterministic math',
+    dates: 'May — Jul 2026',
+    role: 'Tech and product lead, with AI coding agents',
+    category: 'AI-assisted tax filing for international students',
     tier: 'featured',
-    note: 'Not publicly hosted; the code is on GitHub. The screenshots and film are a production build with a made-up student, Ming Chen. The papers are test data rather than photos; the forms and refunds are real output of the tax engine.',
+    note: 'A working prototype for tax year 2025, not launched yet. The code is on GitHub. The screenshots and film are a production build with a made-up student, Ming Chen. The papers are test data rather than photos; the forms and refunds are real output of the tax engine.',
     film: {
       src: '/work/quadtax/film.mp4',
       small: '/work/quadtax/film-small.mp4',

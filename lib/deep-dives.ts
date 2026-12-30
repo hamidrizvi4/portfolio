@@ -7,7 +7,8 @@
  * (setup / tradeoff / call / result) → what broke → outcomes → what I’d do
  * differently. Title, year and role live in lib/projects.ts.
  *
- * Every number here is sourced from the resume; keep the two in sync.
+ * Every number here is sourced from the resume or the project write-ups in
+ * lib/hamid-knowledge.md; keep them in sync.
  */
 
 /** A screenshot shown at its natural ratio, with a caption. */
@@ -17,6 +18,8 @@ export interface Figure {
   width: number;
   height: number;
   caption?: string;
+  /** diagram: scrolls sideways on phones so its text stays readable. phone: a narrow screenshot. */
+  kind?: 'diagram' | 'phone';
 }
 
 export interface Decision {
@@ -47,6 +50,17 @@ export interface ResultTable {
 export interface Evaluation {
   intro: string[];
   tables: ResultTable[];
+}
+
+/** A titled section of the write-up, shown after "My role" and the diagram. */
+export interface Chapter {
+  id: string;
+  label: string;
+  intro?: string[];
+  /** Words, not numbers: a results table is `ResultTable`. */
+  table?: { columns: string[]; rows: string[][] };
+  points?: { term: string; text: string }[];
+  figures?: Figure[];
 }
 
 export interface Outcome {
@@ -104,6 +118,7 @@ export interface DeepDive {
   /** LexTrack renders its own bespoke diagram instead. */
   architecture?: Arch;
   evaluation?: Evaluation;
+  chapters?: Chapter[];
   decisions: Decision[];
   /** Things that looked fine and were wrong: the "What broke" section. */
   lessons?: Lesson[];
@@ -131,7 +146,7 @@ export const deepDives: DeepDive[] = [
     stack: ['TypeScript', 'RAG', 'LLM-as-judge evals', 'Gemini', 'GPT-4 and Claude', 'Open-weight models', 'Prompt Engineering'],
     myRole: [
       'I led the reservation template as the capstone PM, managing a team of 3 engineers and 1 designer while writing code alongside them. I owned the problem definition, ran 25+ customer interviews and the competitive analysis (Toast, Square, Lightspeed), made the architecture calls below, and carried the product from zero to 50+ active users in 8 weeks.',
-      'After the capstone shipped, LexTrack brought me back as an AI/ML Product Engineering intern on the production platform behind its B2B deployments: I built the eval framework that picked the production models, designed the 3-layer fallback architecture, and built and tuned the production RAG pipelines.',
+      'After the capstone shipped, LexTrack brought me back as an AI/ML Product Engineering intern on the production platform behind its B2B deployments: I ran the benchmarks the team used to choose its production models, designed the 3-layer fallback architecture, and built and tuned the production RAG pipelines.',
     ],
     decisions: [
       {
@@ -163,9 +178,9 @@ export const deepDives: DeepDive[] = [
         tradeoff:
           'Guaranteeing uptime through fallbacks means sometimes serving a degraded answer: a cached response or a deterministic default instead of a fresh, tailored generation. The alternative, retrying until the model answers, protects output quality but converts every provider hiccup into user-visible downtime. You cannot have both; you have to pick which failure you would rather explain.',
         call:
-          'I would rather explain "the suggestion was generic" than "the app did not load." I designed a 3-layer fallback architecture in TypeScript (primary model, cached response, deterministic default) so the system always answers and the model is never load-bearing for a critical path. Model choice went through an eval framework I built: LLM-as-judge scoring plus deterministic precision and recall checks, run against frontier (GPT-4, Claude, Gemini), open-weight, and Chinese-lab models.',
+          'I would rather explain "the suggestion was generic" than "the app did not load." I designed a 3-layer fallback architecture in TypeScript (primary model, cached response, deterministic default) so the system always answers and the model is never load-bearing for a critical path. Model choice went through evals too: I benchmarked GPT-4, Claude, Gemini, and open-weight models (DeepSeek, Qwen) on precision, recall, latency, and cost.',
         result:
-          'The fallback cut inference cost 40% while holding sub-2s p95 latency and 99.5% uptime across B2B deployments. The eval results were adopted to select the production models on quality and cost. I also built and tuned the production RAG pipelines behind those deployments, grounding generated output in retrieved project context.',
+          'The fallback cut inference cost 40% while holding sub-2s p95 latency and 99.5% uptime across B2B deployments. The team used the benchmark results to choose its production models. I also built and tuned the production RAG pipelines behind those deployments, grounding generated output in retrieved project context.',
       },
     ],
     outcomes: [
@@ -194,184 +209,244 @@ export const deepDives: DeepDive[] = [
   {
     slug: 'residenceos',
     subtitle:
-      'A compliance desk for New York firms that manage 5 to 50 apartment buildings. Every Monday, one list: what is due, what proof is missing, and who to call. AI reads the paperwork, plain code computes the legal deadlines, and a person confirms everything.',
-    stack: ['Next.js', 'TypeScript', 'Supabase (Postgres, RLS, Auth, Storage)', 'OpenRouter', 'OCR', 'NYC Open Data', 'Resend', 'Stripe', 'three.js', 'Vercel'],
+      'A compliance desk for New York firms that manage 5 to 50 apartment buildings. It works out each building’s city deadlines, reads the inspection reports, keeps the proof of filing, and sends one list every Monday. AI can read a document. It can never set a legal date.',
+    stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'Supabase', 'OpenRouter', 'OCR', 'NYC Open Data', 'Stripe', 'Resend', 'three.js', 'Blender', 'Vercel'],
     myRole: [
-      'Solo build: product, engineering, security, and go-to-market. ResidenceOS is for New York firms that manage 5 to 50 residential buildings and have no compliance department. It works out 12 kinds of deadline from each building’s own facts, and keeps the proof for each one, per building and ready to send.',
-      'It started as an all-in-one operations platform with leases, maintenance, and rent collection. In December 2026, after a business review, I narrowed it to compliance only, with no money movement.',
-      'The repository is private because this is a commercial product. The live demo runs on a made-up firm. There are no paying customers yet.',
+      'Founder. I set the direction: who it is for, what it does and leaves out, the price, the rules it must never break, and the look.',
+      'AI coding agents wrote much of the code. I reviewed the work in rounds, rejected what was not good enough, and decided what shipped.',
+      'The repository is private because this is a commercial product. The live demo runs on an invented firm.',
     ],
-    architecture: {
-      person: 'Manager',
-      inset: 'Hardened after it broke',
-      caption: 'Everything the model touches ends at needs_review. The due date never comes from the model or the document.',
-      steps: [
-        {
-          tone: 'person',
-          label: 'Manager · upload',
-          title: 'An inspection report or a filing.',
-          note: 'Uploaded or emailed in. Every file is untrusted input.',
-        },
-        {
-          tone: 'rules',
-          label: 'Intake',
-          list: [
-            'Typed by magic bytes only, size-capped',
-            'Stored under a generated, building-scoped path',
-            'The uploaded filename never touches a path',
+    chapters: [
+      {
+        id: 'research',
+        label: 'Research',
+        intro: [
+          'The city’s rules came first. Every deadline is worked out from the rules and guidance of the city’s buildings, housing, and health departments, with its source recorded beside it. Where two city pages disagree, the product says so and shows which reading it uses.',
+          'Then a check against real records. Gas deadlines follow a schedule by community district, so that schedule was compared with the 110,668 gas violations the city had published. All 18 districts agreed.',
+          'Last, the market: spreadsheets, violation alerts, larger compliance suites, and filing firms. Alerts were already free or cheap. What small firms lacked was someone to sort the paperwork and show what was missing.',
+        ],
+        table: {
+          columns: ['I believed', 'I found', 'So the product'],
+          rows: [
+            ['A gas inspection is due four years after the last one', 'Each district has its own year, so "+4 years" can be up to three years wrong', 'Uses the city’s schedule and the building’s district'],
+            ['The city does not track gas filings', 'It does, and it issues violations', 'Sells proof of filing, not secret knowledge'],
+            ['An inspection report closes a deadline', 'Only the filing does', 'Lists the exact papers each deadline needs'],
+            ['One city violation is one row of data', 'Seven in ten rows on the newer list repeat an older one', 'Links the copies and counts each once'],
           ],
-          inset: {
-            label: 'Image normalization',
-            note: 'Every image is re-encoded to plain sRGB first. One provider silently returned empty fields for a wide-gamut PNG.',
+        },
+      },
+      {
+        id: 'experience',
+        label: 'The experience',
+        intro: [
+          'The customer should never have to log in to know where they stand. The Monday email and the first screen are the same list: what is late, soon, and later, and the one thing to start with.',
+        ],
+        figures: [
+          {
+            src: '/work/residenceos/one-deadline.webp',
+            width: 2000,
+            height: 1250,
+            alt: 'The page for one gas inspection deadline: December 31, 2026, why that date applies, two missing papers, and the plumber to call.',
+            caption: 'One deadline: the date, the reason for it, the papers still missing, and who to call.',
           },
-        },
-        {
-          tone: 'model',
-          label: 'Two readings',
-          decision: 3,
-          text: 'The model quotes the date from the text, then picks it from the page image. If the two differ, the person is asked.',
-          chips: ['Quoted facts', 'Inspection date', 'Building address'],
-          meta: 'It cannot write a sentence, only answer typed questions',
-          note: 'Plain pattern checks flag text written to trick a computer.',
-        },
-        {
-          tone: 'person',
-          label: 'needs_review',
-          decision: 1,
-          text: 'A person confirms or corrects every field, beside the page it came from.',
-          note: 'The database refuses a confirmation from anyone else, our own staff included.',
-        },
-        {
-          tone: 'rules',
-          label: 'Cycle table · TypeScript, versioned',
-          decision: 2,
-          text: "Computes the legal due date from the building’s community district, never from the document.",
-          list: [
-            "DOB’s rotating cycle, December 31 deadline",
-            'No usable district fails closed: no date at all',
-            'Same inspection day, due dates up to three years apart',
-          ],
-        },
-        {
-          tone: 'person',
-          label: 'This week',
-          title: 'One list, every Monday.',
-          note: 'What is due, what proof is missing, and who to call. A deadline closes when the filing confirmation is on file, not when the inspection is done.',
-        },
-      ],
-    },
+          {
+            src: '/work/residenceos/violations.webp',
+            width: 2000,
+            height: 1250,
+            alt: 'City violations: 14 open, counted by severity, with a note on which buildings could not be checked and since when.',
+            caption: 'City violations from public records, with when each building was last checked. "Not checked" is never shown as zero.',
+          },
+          {
+            src: '/work/residenceos/phone.webp',
+            width: 780,
+            height: 1688,
+            alt: 'The weekly list on a phone, with the menu at the bottom of the screen.',
+            caption: 'On a phone, the menu moves within reach of the thumb.',
+            kind: 'phone',
+          },
+        ],
+      },
+      {
+        id: 'design',
+        label: 'Design principles',
+        points: [
+          { term: 'A loud color means somebody has to act.', text: 'Red is late, amber is soon, green is done. Blue is only for things you can press.' },
+          { term: 'Color is never the only sign.', text: 'Every bar and dot has a number and a name.' },
+          { term: 'Uncertain things look uncertain.', text: 'A date nobody has confirmed is drawn hollow or hatched, so it cannot pass for good news.' },
+          { term: 'Plain words.', text: 'It is written for someone who runs buildings, not software.' },
+        ],
+      },
+      {
+        id: 'system',
+        label: 'System design',
+        figures: [
+          {
+            src: '/work/residenceos/system-design.webp',
+            width: 2000,
+            height: 1441,
+            alt: 'System diagram. Five roles sign in to a Next.js app on Vercel: pages, signed webhooks, scheduled jobs, deadline rules, a document reader, and the weekly list. Below it, Supabase holds 43 tables with 191 policies, 60 triggers, and private storage. City data, OpenRouter, Resend, and Stripe connect through the app only.',
+            caption: 'Every rule that matters is enforced in the database.',
+            kind: 'diagram',
+          },
+        ],
+        points: [
+          { term: 'The database decides.', text: 'All 43 tables have row-level security, with 191 access policies and 60 triggers. If a page forgets a check, the person sees an empty screen, not another customer’s records.' },
+          { term: 'Five roles.', text: 'Firm admin, manager, board member, resident, and setup staff. Setup staff can prepare a date but can never confirm one.' },
+          { term: 'Deadlines come from plain code.', text: 'A versioned rule file holds the city’s rules and their sources, and every date records the version that produced it. If a fact is missing, the product asks for it and never guesses.' },
+          { term: 'Status is worked out, never stored.', text: 'A saved "on track" goes stale, so status is computed from today’s date in New York each time it is shown.' },
+          { term: 'Outside events are recorded first and acknowledged last.', text: 'A payment or an email is not lost halfway.' },
+        ],
+      },
+      {
+        id: 'ai',
+        label: 'Where AI helps, and where it is not allowed',
+        intro: ['The question I designed around was: what happens when the AI is wrong?'],
+        figures: [
+          {
+            src: '/work/residenceos/document-flow.webp',
+            width: 2000,
+            height: 740,
+            alt: 'Six steps from an inspection report to proof: it arrives, is checked, is read twice, the readings are compared, a person confirms, and it counts as proof. A document can never set its own due date, status, or building.',
+            caption: 'AI helps in one step out of six, and cannot make anything official.',
+            kind: 'diagram',
+          },
+        ],
+        points: [
+          { term: 'It picks and quotes.', text: 'The model chooses from options and quotes words from the page. It cannot write text or supply a due date.' },
+          { term: 'It reads each date twice.', text: 'Once from the text and once from the picture. If the answers differ, the person sees both and chooses.' },
+          { term: 'It keeps nothing.', text: 'The AI provider must agree to keep no documents. If none will, the request fails.' },
+        ],
+      },
+      {
+        id: 'homepage',
+        label: 'The homepage',
+        intro: [
+          'I wanted the first screen to feel like the city these buildings stand in. It opens on Manhattan at dusk. As you scroll, the camera flies between the towers, rises above the districts whose gas deadlines come next, and arrives at one building.',
+        ],
+        figures: [
+          {
+            src: '/work/residenceos/models.webp',
+            width: 2000,
+            height: 1330,
+            alt: 'Five 3D models: two towers, a suspension bridge, a glass hall, and a ferry.',
+            caption: 'Modelled in Blender. All five fit in a 1.2 MB file.',
+          },
+        ],
+        points: [
+          { term: 'Drawn live.', text: 'The scene runs in three.js. The coastline and district borders are the city’s own data; the buildings are invented.' },
+          { term: 'It fits the visitor’s graphics card.', text: 'Fewer pixels while moving, full sharpness at rest.' },
+          { term: 'Every word works without the 3D.', text: 'Slower devices, and people who ask for less motion, get pictures of the same scene.' },
+        ],
+      },
+    ],
     decisions: [
       {
         title: 'The model reads and proposes. Code and people decide.',
         setup:
           'The product exists to turn scanned paperwork into legal deadlines. The obvious design is to let a model read an inspection report and fill in everything, including the due date and the compliance status.',
         tradeoff:
-          'Letting the model decide is less code, but a model-set due date on a legal obligation is a wrong answer nobody can audit. Drawing a boundary means writing and versioning the rules by hand, and putting a human confirmation step in front of every record.',
+          'Letting the model decide is less code, but a model-set due date on a legal obligation is a wrong answer nobody can audit. Drawing a boundary means writing and versioning the rules by hand, and putting a person in front of every record.',
         call:
-          'A hard boundary. The model may answer typed questions about a page and quote its exact words. It may not set a due date, confirm a record, or write to anyone. Letters are templates filled from confirmed records. Due dates come from a versioned rule table in TypeScript, and the model only reads the date an inspection was performed.',
+          'A hard boundary. The model may answer typed questions about a page and quote its exact words. It may not set a due date, confirm a record, or write to anyone. Every date is read twice, and when the two readings differ, neither is filled in.',
         result:
-          'The community district comes from the building record, never from the document, so a document cannot move its own deadline. A building with no usable district fails closed and shows no date at all. The database itself refuses a confirmed date from a job, a webhook, a model, or our own setup staff.',
+          'A person at the firm confirms every date, and the database refuses anyone else, our own setup staff included. On 32 held-out synthetic documents, the reader got 98% of fields right.',
+        figure: {
+          src: '/work/residenceos/two-readings.webp',
+          width: 2000,
+          height: 1250,
+          alt: 'A scanned gas inspection report beside the question “We read this twice and got two answers. Which one is on the page?”, with November 26 and November 25 to choose from.',
+          caption: 'Two readings, two answers. The person looks at the page and chooses.',
+        },
       },
       {
         title: 'Check the city’s schedule before writing the math',
         setup:
-          'LL152 looks like "inspection plus four years." That was the calculation I was about to write.',
+          'A gas piping inspection under Local Law 152 looks like "last inspection plus four years." That was the calculation I was about to write.',
         tradeoff:
-          'Writing the obvious formula and a test for it is fast. But a test written against the same assumption would have agreed with the bug, so a green suite would prove nothing.',
+          'Writing the obvious formula and a test for it is fast. But a test written on the same assumption would have agreed with the bug, so a green suite would prove nothing.',
         call:
-          'I checked DOB’s own schedule first. DOB assigns each community district a due year inside a rotating cycle, with a December 31 deadline, so two buildings inspected the same morning can be due three years apart.',
+          'Check the city’s own schedule first. Each community district has its year inside a rotating cycle, with a December 31 deadline, so two buildings inspected the same morning can be due three years apart.',
         result:
-          'The due date comes from a deterministic, versioned cycle table keyed on the building’s district. The naive "inspection plus four years" formula gave the wrong legal deadline for 2 of 3 test buildings.',
+          'The due date comes from a versioned rule file keyed on the building’s district. The common "+4 years" formula was wrong for 2 of 3 test buildings. A building with no usable district shows no date at all.',
       },
       {
-        title: 'Remove the capability instead of detecting the injection',
+        title: 'Remove the capability, then detect the attack',
         setup:
-          'Every uploaded document is untrusted input that goes straight to a model. A lease or inspection report can carry hostile instruction text.',
+          'Documents can attack. A PDF can carry hidden text such as "ignore all previous instructions", and every upload goes straight to a model.',
         tradeoff:
-          'A detector alone is a guessing game, and it cannot tell instructions that belong from instructions that were smuggled in. Removing what the model is able to do is less clever but holds even when detection misses.',
+          'A detector alone is a guessing game. Removing what the model is able to do is less clever, but it holds even when detection misses.',
         call:
-          'Prompt injection is mostly a permissions problem, so I removed the capability. The model can only pick from options or quote the page, and no answer has a slot for an action, a status, or a deadline. Detection still runs as a second fence, in plain code, because in testing the model read straight past a page that said "ignore all previous instructions."',
+          'Prompt injection is mostly a permissions problem, so no answer the model can give has a slot for an action, a status, or a deadline. Detection runs as a second fence, in plain code.',
         result:
-          'A model that fell for an injection would still have nowhere to write "compliant." In the demo, a report with planted instructions has each passage shown in red, none of it is obeyed, and nothing changes until a person has seen it.',
+          'The product finds the planted text, shows it to the person, and obeys none of it. In a test on 32 invented documents it caught all 7 hostile ones, with no false alarm on the 25 honest ones.',
+        figure: {
+          src: '/work/residenceos/hostile-document.webp',
+          width: 2000,
+          height: 1250,
+          alt: 'A gas certification with planted instructions. The app lists each passage “of the kind used to trick a computer” in red and says it did not act on any of it.',
+          caption: 'A report with planted instructions, as the person reviewing it sees it.',
+        },
       },
       {
-        title: 'Sell the list, not the platform',
+        title: 'One buyer, one job',
         setup:
-          'The first version did everything a management firm does: units, leases, maintenance, rent, and compliance, priced per apartment. That put it up against established property software on every screen.',
+          'The first version did everything: rent, leases, repairs, compliance. It worked, and it had no sharp reason to exist.',
         tradeoff:
-          'An all-in-one is a bigger product with more reasons to buy, and every one of them means replacing something a firm already uses. A compliance desk is a smaller product, but a firm can start with it on Monday and change nothing else.',
+          'An all-in-one has more reasons to buy, and every one of them means replacing something a firm already uses. A compliance desk is a smaller product, but a firm can start with it on Monday and change nothing else.',
         call:
-          'Compliance only, for firms with 5 to 50 buildings. Rent collection is off for real firms, enforced in the database. One published price: $19 per building per month, $149 minimum, month to month, 30 days free.',
+          'I cut it to firms with 5 to 50 residential buildings and no compliance department, and one promise: one list every Monday, with the proof behind it. $19 per building per month, $149 minimum, month to month, 30 days free.',
         result:
-          'The product became one sentence: what is due, what proof is missing, and who to call. Setup is done with the customer, within 48 hours of getting their documents, and our staff can prepare a date but never confirm it. It is still pre-launch, so whether firms pay for it is the open question.',
+          'Left out on purpose: collecting rent, accounting, inspections, legal advice, and any promise that a building is compliant. Whether firms will pay for it is still the open question.',
       },
     ],
     lessons: [
       {
-        title: 'The claim I had to take back',
-        body: 'I built the first pitch on the idea that the city does not track LL152 gas inspections. It does: the Department of Buildings tracks the filings and issues violations for missing ones. I corrected it and wrote down what the product may and may not claim. The real gap is on the firm’s side, where an inspection gets done and the filing that proves it does not.',
+        title: 'The rule that locked everyone out',
+        body: 'All the "access denied" tests passed because nobody had access, including the right people. Now every test that someone is refused has a twin where someone allowed gets in.',
       },
       {
-        title: 'The payment that would have stayed pending forever',
-        body: 'The first version collected rent. A Stripe Checkout Session returns payment_intent: null at creation. I had keyed pending payments on that field, so every real charge would have sat unreconciled with no error anywhere. A live API call exposed it. Payments are now keyed on the session ID, and a test asserts the null directly against the live API.',
+        title: 'The payment message sent to the login page',
+        body: 'Stripe’s messages were redirected to sign-in, which answered "200 OK". The code was right; the path to it was broken. A test now goes through the real path.',
       },
       {
-        title: 'A green test suite that hid a broken feature',
-        body: 'Every RLS test checked that the wrong people were blocked. None checked that the right person could act. A policy that blocks everyone passes all of those. Creating a building through the real form failed for every real firm for six days, including through an independent audit that rated the permissions as the project’s strongest area. Every denial test is now paired with a grant test on the same code path the feature uses.',
+        title: 'The attack the AI never saw',
+        body: 'A prompt-injection test passed because an unusual image came back blank, not because the attack was resisted. Every image is now converted to a plain format first.',
       },
       {
-        title: 'Webhooks that never arrived',
-        body: 'Auth middleware redirected every unauthenticated request to the login page, including Stripe’s webhooks. In production, no payment would ever have reconciled. Local testing passed because it did not exercise that path. A permanent regression test now covers it.',
-      },
-      {
-        title: 'The image that blinded the model',
-        body: 'One vision provider silently dropped a PNG with an alpha channel and a wide-gamut color profile. It returned a well-formed response with every field empty, as if no image had been attached. My injection test passed too, because the model never saw the attack. Every image is now re-encoded to plain sRGB first.',
-      },
-      {
-        title: 'The detector that flagged itself',
-        body: 'In the first version, my own wrapper text ended with an instruction. My injection detector flagged it as planted. A detector cannot tell instructions that belong from instructions that were smuggled in, so the wrapper no longer contains one.',
-      },
-      {
-        title: 'The pattern',
-        body: 'Across the build I found some version of the same mistake repeatedly: a test or check that passed for a reason unrelated to the thing it was checking. The habit that catches it is to break the protection on purpose and confirm the check goes red.',
+        title: 'A passing test can lie',
+        body: 'The most useful bugs were hidden by green checkmarks. Since then, I trust a check only after removing the protection and watching it fail.',
       },
     ],
     checklists: [
       {
-        title: 'Security and trust',
+        title: 'Quality and security',
         items: [
-          'Row-Level Security written in the same migration that creates each table, covering all four verbs, never select-only.',
-          'Privilege ceilings expressed as database constraints. A firm admin cannot be created through any invitation.',
-          'Invite claims are a single atomic statement, so two concurrent signups cannot both win.',
-          'Uploaded and emailed files are typed by magic bytes only, size-capped, and stored under generated paths. The uploaded filename never touches a path.',
-          'Stripe webhooks verify the raw-body signature, and idempotency is enforced by a primary key, not by application logic.',
-          'Secrets are redacted from every logging path, and the app refuses to boot with a live Stripe key unless live billing is also switched on.',
-          'A second factor is checked in the database, not only on the sign-in page.',
-          'Every AI request requires zero data retention. A provider that keeps documents is refused.',
-          'A written threat model. The first version also had an independent audit, and its findings were fixed and verified against production.',
+          '30 test suites, run on GitHub for every change, along with types, a build, a secret scan, and a full journey in a real browser.',
+          'About 200 security checks attack a finished build as six kinds of outsider, using another firm’s records.',
+          '170 homepage checks, including whether the words can be read against the pictures behind them.',
+          'Self-assessed against OWASP ASVS 5.0, Level 2, with the gaps written down.',
         ],
       },
       {
-        title: 'Where it stands and what’s next',
+        title: 'Where it stands',
         items: [
-          'A live demo on a made-up firm. No paying customers yet, and subscription billing is built but switched off.',
-          'Next: the first firms, set up with their own buildings and documents.',
-          'The product counts how often a person changed what was read, and shows it in the app. I would rather publish a number that can move than claim an accuracy figure.',
+          'Deployed, and it works end to end with invented data. No paying customers yet. Billing is built and tested, and not switched on.',
+          'The next step is not more features. It is putting the Monday list in front of real firms and finding out whether they will pay for it.',
         ],
       },
     ],
     outcomes: [
-      { stat: '12', label: 'Kinds of deadline, each worked out from the building’s own facts with the city rule beside it' },
-      { stat: '2 of 3', label: 'Test buildings where "last inspection plus four years" gave the wrong legal deadline' },
-      { stat: '2 papers', label: 'Kept for a gas deadline: the inspection report and the proof of filing' },
-      { stat: '32', label: 'Check suites in one command, from due dates to attacks on a production build' },
-      { stat: '$19', label: 'Per building per month, $149 minimum. One published price' },
-      { stat: '0', label: 'Paying customers yet. Pre-launch, with made-up data' },
+      { stat: '13', label: 'Types of city deadline, each with its source beside it' },
+      { stat: '2 of 3', label: 'Test buildings where the common "date + 4 years" logic was wrong' },
+      { stat: '98%', label: 'Of fields read correctly on 32 held-out synthetic documents' },
+      { stat: '7 of 7', label: 'Prompt-injection files caught, with no false alarm on 25 honest ones' },
+      { stat: '43', label: 'Database tables, all with row-level security' },
+      { stat: '~200', label: 'Checks that attack a finished build as an outsider' },
     ],
     retro: [],
     cta: {
       type: 'demo',
-      label: 'See it run on a made-up firm',
+      label: 'See it run on an invented firm',
       href: 'https://residencesystem.vercel.app',
     },
   },
@@ -395,7 +470,7 @@ export const deepDives: DeepDive[] = [
     ],
     myRole: [
       'Solo, end to end: the agent loop and its five tools, the routing engine, docs ingestion into pgvector, the review queue and dashboard, the offline evaluation harness, and the public intro site with a routing calculator that runs the production route() function.',
-      'It shipped in three stages. In July, the core agent, followed by a 7-point external code review that I verified against the live system instead of trusting, which surfaced a live security exposure. In November, a labeled evaluation that turned "it seems to work" into must-escalate recall with an honest interval. Then two more agents, an independent checker and a researcher → writer split, each scored on the same labels and red-teamed with prompt-injection probes.',
+      'It shipped in three stages. First the core agent, followed by a 7-point external code review that I verified against the live system instead of trusting, which surfaced a live security exposure. Next, a labeled evaluation that turned "it seems to work" into must-escalate recall with an honest interval. Then two more agents, an independent checker and a researcher → writer split, each scored on the same labels and red-teamed with prompt-injection probes.',
       'Every eval on this page cost under $2 of model spend in total. The tickets are synthetic and the labels are mine, and the write-up says both wherever a number depends on them.',
     ],
     architecture: {
@@ -689,115 +764,199 @@ export const deepDives: DeepDive[] = [
   {
     slug: 'quadtax',
     subtitle:
-      'US tax returns for international students: drop in your papers, answer 6 to 8 short questions, and print forms that are ready to sign and mail. And why the most important architecture decision was where AI is not allowed to go.',
-    stack: ['Next.js', 'FastAPI', 'Python', 'OpenAI Structured Outputs', 'Pydantic', 'three.js'],
+      'AI-assisted tax filing for international students and scholars. Upload the papers you already have, answer 6 to 8 short questions, and get federal and New York forms ready to sign and mail. AI reads the documents. It never calculates the tax.',
+    stack: ['Next.js', 'React', 'TypeScript', 'Python', 'FastAPI', 'OCR', 'GLM 5.3', 'Passkeys', 'three.js'],
     myRole: [
-      'Tech and product lead on a three-person team. I scoped the zero-to-one opportunity, designed the hybrid architecture, built the deterministic tax engine and the document intake, and ran the beta. The calls documented below were mine to make and defend.',
-      'A three-person team with no external boss means you are your own stakeholders, and we treated that seriously. We killed scope creep in standing reviews: state returns, amended filings, and a dozen visa edge cases all got argued for and cut from the first release. We caught each other gold plating more than once, polish on screens no beta user had asked for, and pulled the time back into intake. And when two credible approaches collided, deterministic rules versus letting the model reason about brackets being the biggest, we made the case to each other with prototypes and picked a side rather than splitting the difference.',
+      'I lead the whole product: the tax engine, the document reading, the filing app, the security, and the marketing site. It went through several major versions, with AI coding agents writing much of the code and a collaborator contributing to an early version of the filing flow.',
+      'The most valuable part of the process was repeatedly challenging the output. Audits and tests uncovered misplaced numbers, missing fields, and incorrect tax rules that were invisible on the surface.',
     ],
     architecture: {
       person: 'Filer',
-      caption: 'The line through the middle is the product: models read, Python does everything after that.',
+      caption: 'One rule: AI reads the documents, but it never calculates the tax. The code that prepares a return has no way to call a model.',
       steps: [
         {
           tone: 'person',
           label: 'Filer · upload',
           title: 'Drop in your papers.',
-          note: 'PDFs, scans, or photos, in any order. No sorting.',
+          note: 'Signed in with a passkey. Nothing goes to the AI service until the filer signs a consent.',
           chips: ['Passport', 'I-94', 'I-20 / DS-2019', 'W-2', '1042-S', '1099'],
         },
         {
+          tone: 'rules',
+          label: 'Reading and masking · our own server',
+          text: 'Optical character recognition reads the page. Tax, passport, and account numbers are swapped for made-up ones.',
+          meta: 'Only masked text goes on',
+        },
+        {
           tone: 'model',
-          label: 'Document reader',
-          decision: 2,
-          text: 'A vision model works out what each paper is and copies its fields into Pydantic schemas, with OpenAI Structured Outputs.',
-          chips: ['Classify', 'Transcribe'],
-          meta: 'It copies. It never calculates',
+          label: 'Language model',
+          text: 'Sorts the masked text into fields.',
+          meta: 'It never sees a real ID number, and never calculates',
+        },
+        {
+          tone: 'rules',
+          label: 'Second reading · no AI',
+          decision: 3,
+          text: 'Checks every box on a W-2, 1042-S, and 1099 again, by where each number sits on the page.',
+          note: 'When the two disagree, the page wins and the filer is told which box to compare.',
         },
         [
           {
             tone: 'rules',
             label: 'On a paper',
-            text: 'Copied in, then shown for checking.',
-            note: 'About 22 personal details, and every W-2 and 1042-S amount.',
+            text: 'Filled in, marked with the paper it came from.',
+            note: 'The filer can correct it before anything is calculated.',
           },
           {
             tone: 'person',
             label: 'Not on a paper',
+            decision: 2,
             text: 'Becomes a short question.',
             note: '6 to 8 of them for a typical student.',
           },
         ],
         {
           tone: 'rules',
-          label: 'Deterministic tax zone · Python',
+          label: 'Tax engine · plain Python',
           decision: 1,
-          text: 'IRS rules written and tested by hand. The LLM cannot reach it.',
+          text: 'The same answer every time, and it can be checked by hand.',
           list: [
-            'Residency, treaties, and brackets',
-            'Five full returns checked line by line by hand',
-            'FICA recovery under IRC § 3121(b)(19)',
+            '65 tax treaties and 135 treaty articles',
+            'Rates and treaties stored as data by year, apart from the code',
+            'An unsupported situation stops with a reason',
           ],
-          meta: 'No figure comes from the model',
         },
         {
           tone: 'person',
-          label: 'Filing package',
-          decision: 3,
+          label: 'Filing packets',
           title: 'Print, sign, and mail.',
-          chips: ['1040-NR', '8843', '8833', '843 (FICA)', 'NY IT-203'],
-          note: 'One PDF per envelope, for the IRS and New York. Nothing is filed online yet.',
+          chips: ['1040-NR', '8843', 'Social Security refund claim', 'NY IT-203'],
+          note: '14 official forms, one packet per mailing address, with a checklist of what to sign.',
         },
       ],
     },
+    evaluation: {
+      intro: [
+        'I chose the AI model by testing it. Then a harder set of scans, tilted photos, and blurry pictures showed the real weakness: the model sometimes put a correct number in the wrong box, with no sign that anything was wrong.',
+      ],
+      tables: [
+        {
+          title: 'Choosing the model · 33 test images',
+          columns: ['Model', 'Values read correctly', 'Share'],
+          rows: [
+            { cells: ['GLM 5.3', '350 of 351', '99.7%'], tone: 'accent', tag: 'Chosen' },
+            { cells: ['Free alternative', '346 of 351', '98.6%'], tone: 'dim' },
+          ],
+        },
+        {
+          title: 'Reading difficult pages · 146 documents',
+          columns: ['System', 'Values read correctly'],
+          rows: [
+            { cells: ['After the fixes', '99.8%'], tone: 'accent', tag: 'Current' },
+            { cells: ['Before', '96.4%'], tone: 'dim' },
+          ],
+          note: '17 unreadable photos were refused instead of guessed. All test documents were computer-made, and the fixes were tuned on this same set, so this is not a real-world accuracy figure. Testing with real-world samples is the next step.',
+        },
+      ],
+    },
+    chapters: [
+      {
+        id: 'research',
+        label: 'Research',
+        intro: [
+          'The research began with the rules. Most international students file as nonresidents, and the right answer depends on visa type, days in the country, home country, tax treaty, and type of income. I worked through residency tests, treaty benefits, the 2025 federal and New York tax tables, and what each form asks for.',
+          'That became a structured library covering 65 tax treaties and 135 treaty articles for students, scholarships, teachers, and researchers. I also looked into the legal side of sending tax data to an AI provider, which shaped the consent step and the security plan.',
+        ],
+      },
+      {
+        id: 'privacy',
+        label: 'Security and privacy',
+        intro: ['Tax documents hold some of the most sensitive data a person has, so the product keeps as little as possible.'],
+        points: [
+          { term: 'No password to steal.', text: 'Filers sign in with a passkey, using a fingerprint, face, or PIN.' },
+          { term: 'Papers are never saved.', text: 'They are opened in a separate, restricted program.' },
+          { term: 'Identity numbers stay home.', text: 'They are masked before any text reaches the model, and nothing is sent without signed consent.' },
+          { term: 'Forms expire.', text: 'Finished forms are encrypted with AES-256, open only for their owner, and are deleted after 24 hours.' },
+          { term: 'The engine is not public.', text: 'The browser never talks to it directly. Requests pass through the website’s server, which holds the private key.' },
+          { term: 'Quiet logs.', text: 'Logs and error alerts leave out personal data.' },
+        ],
+      },
+      {
+        id: 'testing',
+        label: 'Testing and performance',
+        intro: [
+          'In tax software, a form that looks complete can still be wrong, so testing goes all the way to the finished PDF.',
+        ],
+        points: [
+          { term: '944 automated tests.', text: 'They include eight full returns compared with hand-worked values.' },
+          { term: 'An independent checker.', text: 'It creates random filers, calculates their taxes on its own, and compares the results with the numbers printed on the forms. In the latest run, all 40 filers matched.' },
+          { term: '22 seconds to 7.', text: 'The median time for 16 simultaneous filings, after running one PDF render at a time per worker.' },
+        ],
+      },
+      {
+        id: 'visual',
+        label: 'Visual design',
+        intro: [
+          'The marketing site tells the story as a 3D scene built with three.js. As the visitor scrolls, a stack of papers gathers, is read, fills in a real 1040-NR, and lands in the right envelopes. The amounts shown are real output from the engine for a made-up student.',
+          'One visual rule links the site and the app: anything QuadTax filled in appears in blue pen ink. Visitors who prefer less motion see still images instead.',
+        ],
+      },
+    ],
     decisions: [
       {
         title: 'The math never touches the LLM',
         setup:
-          'The seductive design for an "AI tax engine" is an agent that does everything: reads your documents, reasons about your residency, computes your refund. Demos of that design are spectacular. Production is where it falls apart: LLMs are probabilistic, and tax math has exactly one right answer per input.',
+          'The seductive design for an "AI tax engine" is an agent that does everything: reads your documents, reasons about your residency, computes your refund. But LLMs are probabilistic, and tax math has exactly one right answer per input.',
         tradeoff:
-          'Hand-coding IRS rules as deterministic Python is dramatically slower to build than prompting a model, as every bracket, treaty threshold, and form rule must be written and tested by hand. The all-LLM path ships faster and handles edge cases seemingly for free, but every output carries a small probability of a confidently wrong number, and in tax, one wrong number ends the user relationship permanently.',
+          'Hand-coding tax rules is dramatically slower than prompting a model, as every bracket, treaty limit, and form rule must be written and tested. The all-LLM path ships faster, but every output carries a small chance of a confidently wrong number.',
         call:
-          'I drew a hard line through the architecture. The model does the one thing it is good at: working out what a document is and copying what it says. Residency, treaty benefits, and every calculation run in a deterministic, IRS-rule-based zone. The endpoint that computes the return cannot call a model at all. Trust and auditability over AI-everywhere, explicitly.',
+          'A hard line through the architecture. The model does the one thing it is good at: working out what a document says. All the tax math is plain Python, and the code that prepares a return has no way to call a model.',
         result:
-          'No tax figure can be hallucinated, and every one can be traced and recomputed by hand. The deterministic zone is unit-testable against IRS examples, which no prompt can guarantee. "The AI never does your math" also became the product’s best trust pitch to skeptical users.',
+          'No tax figure can be hallucinated, and every one can be traced and recomputed by hand. A new tax year mostly means updating rules, not rebuilding the engine.',
       },
       {
-        title: 'Kill data entry before adding anything else',
+        title: 'Ask only what the papers cannot tell us',
         setup:
-          'With the engine working, every direction competed for the team’s next month: more visa situations, state returns, or the intake experience. Each of us had a favorite. Walking through Sprintax-style flows together made the choice clearer: the misery is not the tax logic, it is the 35 minutes of copying numbers from a W-2 into form fields.',
+          'An earlier version used a long, step-by-step wizard. It asked for things already printed on the papers in front of the filer.',
         tradeoff:
-          'Breadth (more form types, more states) grows the addressable market, as each addition serves users I currently turn away. Depth (automating intake) serves the users I already have, dramatically better, but document parsing is genuinely hard: OCR fails, layouts vary by employer, and a silent misread is worse than asking the user to type.',
+          'A wizard is predictable: every answer is typed by the filer. Reading the papers removes most of the work, but a silent misread is worse than asking someone to type.',
         call:
-          'Depth first. I built the first intake on Tesseract and pdfplumber, with OpenAI Structured Outputs and Pydantic schemas on top, for the W-2, 1042-S, and I-94. It has since been rebuilt: a vision model reads the page itself, because a W-2\'s text alone loses which number sits in which box, and it now takes a passport, I-20, and 1099 too. The typed schema was the key call and is still there.',
+          'Three screens: Documents, Details, and Forms. Most personal details and all W-2 and 1042-S amounts are read from the papers. Each value shows which paper it came from, and can be corrected before anything is calculated.',
         result:
-          'Filing time went from about 35 minutes to under 10 in self-testing. Today a typical student answers 6 to 8 short questions. Everything read from a paper is shown for checking before it reaches a form, so a misread has a person in front of it.',
+          'A typical student answers 6 to 8 questions. The product is also honest about its limits: a blurry photo gets a request for a better one, and an unsupported tax situation stops with the reason.',
       },
       {
-        title: 'Three forms for the season, New York next',
+        title: 'Check the AI with something that is not AI',
         setup:
-          'The form universe for nonresidents is deep: federal returns, state returns, treaty attachments, amended filings. As a three-person team with one tax season to hit, building "complete" coverage meant shipping nothing by April.',
+          'The model sometimes put a correct number in the wrong box. There was no sign that anything was wrong.',
         tradeoff:
-          'Scoping the first release to three federal forms (1040-NR, 8843, 8833) covers the core nonresident student case but turns away anyone needing a state return, which is most filers in most states. The alternative, broader coverage, meant missing the season entirely. A smaller product that exists beats a complete one that does not.',
+          'A check without AI has to know the layout of each form, so it covers three kinds of document instead of all of them. In exchange, it cannot make the model’s mistakes.',
         call:
-          'Ship the three forms plus the FICA recovery module (the highest-value, most-ignored use case: identifying illegal withholding under IRC § 3121(b)(19)), then put the product in front of real filers immediately. A 5-person beta against live documents, watching where they hesitated rather than asking what they thought.',
+          'Read every box on a W-2, 1042-S, and 1099 a second time without AI, using each number’s position on the page. When the two readings disagree, the page wins and the filer is told which box to compare.',
         result:
-          'The beta surfaced intake friction I had been blind to as the builder and drove two major iteration cycles on the intake experience. The scope cut was also the roadmap: after the season, New York came first, as an IT-203 pipeline with New York’s own residency test and the add-back of federal treaty income that New York does not honor. The engine now also covers Form 843 for the FICA refund, W-7, 6251, and 2210.',
+          'On 146 difficult test documents, the share of values read correctly rose from 96.4% to 99.8%. It became the most important safeguard in the system.',
+      },
+    ],
+    checklists: [
+      {
+        title: 'What I learned, and what comes next',
+        items: [
+          'AI is most useful with a narrow job and an independent check on its work.',
+          'Saying "we are not sure" turned out to be a feature, not a failure.',
+          'Before launch: testing with real-world documents, a review by a CPA and a tax lawyer, and hosting in the United States.',
+          'After that: more state returns, online filing, and support for people who change from nonresident to resident during the year.',
+        ],
       },
     ],
     outcomes: [
-      { stat: '<10 min', label: 'Filing time in self-testing, down from 35 min of manual intake' },
-      { stat: '6 to 8', label: 'Short questions for a typical student. About 22 personal details are read from the papers instead' },
+      { stat: '6 to 8', label: 'Short questions for a typical student. The papers answer the rest' },
       { stat: '100%', label: 'Of tax figures computed by plain code. The model never computes one' },
-      { stat: '66', label: 'Treaty countries, each verified against IRS Publication 901' },
-      { stat: '585', label: 'Automated tests on the tax engine, including five full returns worked out by hand' },
-      { stat: 'Fed + NY', label: 'Mail-ready packets: 1040-NR with schedules, 8843, 8833, 843, and New York IT-203' },
+      { stat: '14', label: 'Official federal and New York forms, filled and ready to sign' },
+      { stat: '65', label: 'Tax treaties, with 135 articles, stored as data' },
+      { stat: '944', label: 'Automated tests, including eight full returns checked against hand-worked values' },
+      { stat: '22s to 7s', label: 'Median time for 16 simultaneous filings' },
     ],
-    retro: [
-      'Recruit beta users before building, not after. Our five testers arrived once the product worked end-to-end, which means the first two months of decisions were validated only against my own filing experience. Even three committed early users would have re-ordered our backlog.',
-      'The FICA recovery module deserved the spotlight, not a supporting role. "Your employer may owe you money back" is a sharper hook than "file your taxes faster," and I under-positioned it. Distribution thinking should have started at the architecture stage.',
-      'Self-testing time savings are a hypothesis, not a metric. "35 minutes to under 10" comes from my own runs; the honest version needs timing data from users who have never seen the product. That instrumentation is in the next cycle.',
-    ],
+    retro: [],
     cta: {
       type: 'github',
       label: 'Check out the GitHub repo',
