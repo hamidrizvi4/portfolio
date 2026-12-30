@@ -295,6 +295,7 @@ export const deepDives: DeepDive[] = [
           { term: 'Deadlines come from plain code.', text: 'A versioned rule file holds the city’s rules and their sources, and every date records the version that produced it. If a fact is missing, the product asks for it and never guesses.' },
           { term: 'Status is worked out, never stored.', text: 'A saved "on track" goes stale, so status is computed from today’s date in New York each time it is shown.' },
           { term: 'Outside events are recorded first and acknowledged last.', text: 'A payment or an email is not lost halfway.' },
+          { term: 'An MCP server for AI agents.', text: 'It gives agents a standard way to connect to ResidenceOS. It arrives with the next update.' },
         ],
       },
       {
