@@ -19,9 +19,6 @@ export const profile = {
   // Status line for the contact page
   availability: "NYU ’26, open to AI Engineer, Forward Deployed Engineer, and Product Engineer roles, including agent and eval work. Based in New York, open to relocation. Available now.",
 
-  // Work authorization. Not on the current résumé; Hamid confirmed this wording earlier.
-  workAuth: 'F-1 OPT, STEM OPT eligible through 2029',
-
   // /about, one entry per paragraph. Every claim traces to lib/hamid-knowledge.md.
   bio: [
     'I build LLM systems that treat model output as untrusted input: I decide what the model, deterministic code, and human review each handle, then prove it with evals and measured results.',
