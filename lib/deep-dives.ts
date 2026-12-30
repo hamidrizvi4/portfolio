@@ -318,27 +318,6 @@ export const deepDives: DeepDive[] = [
           { term: 'It keeps nothing.', text: 'The AI provider must agree to keep no documents. If none will, the request fails.' },
         ],
       },
-      {
-        id: 'homepage',
-        label: 'The homepage',
-        intro: [
-          'I wanted the first screen to feel like the city these buildings stand in. It opens on Manhattan at dusk. As you scroll, the camera flies between the towers, rises above the districts whose gas deadlines come next, and arrives at one building.',
-        ],
-        figures: [
-          {
-            src: '/work/residenceos/models.webp',
-            width: 2000,
-            height: 1330,
-            alt: 'Five 3D models: two towers, a suspension bridge, a glass hall, and a ferry.',
-            caption: 'Modelled in Blender. All five fit in a 1.2 MB file.',
-          },
-        ],
-        points: [
-          { term: 'Drawn live.', text: 'The scene runs in three.js. The coastline and district borders are the city’s own data; the buildings are invented.' },
-          { term: 'It fits the visitor’s graphics card.', text: 'Fewer pixels while moving, full sharpness at rest.' },
-          { term: 'Every word works without the 3D.', text: 'Slower devices, and people who ask for less motion, get pictures of the same scene.' },
-        ],
-      },
     ],
     decisions: [
       {
