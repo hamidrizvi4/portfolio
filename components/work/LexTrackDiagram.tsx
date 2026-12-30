@@ -79,8 +79,7 @@ export default function LexTrackDiagram() {
               inference cost at sub-2s p95, 99.5% uptime across B2B deployments.
             </p>
             <p className="mt-3 border-t border-rule pt-3 text-sm text-camel">
-              An eval framework (LLM-as-judge plus deterministic precision and recall checks) benchmarked frontier,
-              open-weight, and Chinese-lab models and picked the production models on quality and cost.
+              Benchmarked GPT-4, Claude, Gemini, DeepSeek, and Qwen on precision, recall, latency, and cost. The team used the results to choose its production models.
             </p>
           </div>
         </Node>

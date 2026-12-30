@@ -1,11 +1,10 @@
 /**
  * /work/[slug]: one case study.
  *
- * Skim layer first (brief §6): title and meta, 16:9 hero (a film or an image), Problem / What I
- * built / Impact, outcome numbers and stack, gallery. Then the depth an FDE
- * reviewer reads for: my role, architecture, each decision as situation →
- * tradeoff → call → result, what broke, and the retro. Then the CTA and the
- * next project.
+ * Skim layer first: what it is, its status, the demo and code links, the film
+ * or hero, problem and build, outcome numbers, stack, and up to three
+ * screenshots. Then my role, how it works, the evaluation, each decision as
+ * problem → call → result, what broke, and where it stands.
  *
  * Content, keyed by slug: lib/projects.ts (meta, images), caseStudies in
  * lib/personal-data.ts (the summary), lib/deep-dives.ts (the long form).
@@ -49,16 +48,10 @@ export function generateMetadata({ params }: Params): Metadata {
 const pad = (n: number) => String(n).padStart(2, '0');
 
 const DECISION_PARTS: [Exclude<keyof Decision, 'title' | 'figure'>, string][] = [
-  ['setup', 'The situation'],
-  ['tradeoff', 'The tradeoff'],
+  ['setup', 'The problem'],
   ['call', 'The call'],
-  ['result', 'What happened'],
+  ['result', 'The result'],
 ];
-
-// Gallery cells: an all-portrait set (phone shots) takes the staggered 4:5 / 9:16 / 4:5 rhythm.
-// Any set with a landscape shot uses one 16:10 cell for every shot, so a mixed grid stays even,
-// cropped from the top-left so left-aligned headings and app chrome stay in frame.
-const PORTRAIT = ['aspect-[4/5]', 'aspect-[9/16]', 'aspect-[4/5]'];
 
 // Long-form copy: one readable column, offset right on desktop.
 const PROSE = 'md:col-span-8 md:col-start-5';
@@ -76,6 +69,10 @@ export default function CaseStudyPage({ params }: Params) {
   // LexTrack's diagram is bespoke; the rest render from data.
   const diagram =
     project.slug === 'lextrack' ? <LexTrackDiagram /> : dive.architecture && <ArchDiagram arch={dive.architecture} />;
+
+  // Demo and code within reach of the first screen, not only at the end.
+  const topLinks = dive.cta ? [dive.cta, ...(dive.cta.more ?? []).slice(0, 1)] : [];
+  const shots = (project.details ?? []).filter((s) => s.upClose !== 'only');
 
   const story = [
     {
@@ -236,6 +233,23 @@ export default function CaseStudyPage({ params }: Params) {
         {project.note && (
           <p className="mt-6 max-w-3xl border-l-2 border-burgundy-bright pl-4 text-camel">{project.note}</p>
         )}
+        {topLinks.length > 0 && (
+          <ul className="mt-8 flex flex-wrap gap-3">
+            {topLinks.map((l) => (
+              <li key={l.href}>
+                <a
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-camel-dim px-5 text-beige transition-colors duration-fast hover:border-burgundy-bright hover:text-burgundy-bright"
+                >
+                  {l.label} <span aria-hidden="true">↗</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </PageIntro>
 
       {project.film ? (
@@ -254,24 +268,14 @@ export default function CaseStudyPage({ params }: Params) {
 
       <section aria-labelledby="summary-label" className="container-site mt-section">
         <SectionHeader id="summary-label" label="[ Summary ]" />
-        <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-12">
+        <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-16">
           <div>
             <h3 className="label">Problem</h3>
-            <p className="mt-4 leading-relaxed text-beige/90">{study.problem}</p>
+            <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-beige/90">{study.problem}</p>
           </div>
           <div>
             <h3 className="label">{dive.buildLabel ?? 'What I built'}</h3>
-            <p className="mt-4 leading-relaxed text-beige/90">{study.build}</p>
-          </div>
-          <div>
-            <h3 className="label">Impact</h3>
-            <ul className="mt-4 flex flex-col">
-              {study.impact.map((line) => (
-                <li key={line} className="border-b border-rule py-3 leading-relaxed text-beige/90 first:pt-0">
-                  {line}
-                </li>
-              ))}
-            </ul>
+            <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-beige/90">{study.build}</p>
           </div>
         </div>
       </section>
@@ -300,15 +304,15 @@ export default function CaseStudyPage({ params }: Params) {
         </div>
       </section>
 
-      {!!project.details?.length && (
-        <div className="container-site mt-section grid grid-cols-2 items-end gap-3 md:grid-cols-3 md:gap-6">
-          {project.details.map((shot, n, all) => (
+      {shots.length > 0 && (
+        <div className={`container-site mt-section grid gap-4 md:gap-6 ${shots.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
+          {shots.map((shot) => (
             <ProjectVisual
               key={shot.src}
               title={project.title}
               shot={shot}
-              sizes="(min-width: 768px) 30vw, 45vw"
-              className={`w-full ${all.every((s) => (s.ratio ?? 1) < 1) ? PORTRAIT[n % 3] : 'aspect-[16/10] [&_img]:object-left-top'} [&_img]:transition-transform [&_img]:duration-slow [&_img]:ease-out hover:[&_img]:scale-110`}
+              sizes={`(min-width: 768px) ${shots.length === 2 ? '46vw' : '30vw'}, 92vw`}
+              className="aspect-[16/10] w-full [&_img]:object-left-top [&_img]:transition-transform [&_img]:duration-slow [&_img]:ease-out hover:[&_img]:scale-110"
             />
           ))}
         </div>

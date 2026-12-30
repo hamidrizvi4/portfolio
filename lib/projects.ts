@@ -20,8 +20,8 @@ export interface Shot {
   alt: string;
   /** Width / height. Detail shots keep their natural shape in galleries. */
   ratio?: number;
-  /** false: case study only, left out of the home "Up close" strip. */
-  upClose?: boolean;
+  /** false: case study only. 'only': home "Up close" strip only. Default: both. */
+  upClose?: boolean | 'only';
   /** What to look at, in a few words. Shown under the shot in "Up close". */
   caption?: string;
 }
@@ -99,7 +99,7 @@ export const projects: Project[] = [
     role: 'Solo build, evaluation, and audit',
     category: 'Multi-agent triage, scored against hand labels',
     tier: 'featured',
-    note: "Independent portfolio project, not affiliated with or endorsed by Anthropic. Built entirely on Anthropic’s public developer documentation. Tickets are synthetic and the labels are mine.",
+    note: "Independent portfolio project, not affiliated with or endorsed by Anthropic. Tickets are synthetic and the labels are mine.",
     film: {
       src: '/work/triage/film.mp4',
       small: '/work/triage/film-small.mp4',
@@ -125,24 +125,14 @@ export const projects: Project[] = [
         caption: 'Code picks the route, not the model',
         alt: 'Triage Control’s intro page: “Resolves what the docs answer. Routes what they can’t.” Beside it, a ticket runs through search_docs and check_status to route(), scores 0.87 and is auto-resolved.',
         ratio: 2400 / 1500,
+        upClose: 'only',
       },
       {
         src: '/work/triage/evaluation.jpg',
         caption: 'Every eval run, misses in red',
         alt: 'Evaluation section, “Scored against hand labels, including what didn’t work”: every run as one square, 5 of them red for answers that should have gone to a person, above 93.1% must-escalate recall, 1.7 unsafe auto-resolves per run, 84.7% precision, and 26.7% coverage.',
         ratio: 2400 / 1500,
-      },
-      {
-        src: '/work/triage/dashboard.jpg',
-        caption: 'Confidence against the 0.80 line',
-        alt: 'Dashboard: 37 of 40 runs completed, 37.5% auto-resolved, 62.5% sent to a person, 58.9 seconds average time to draft, and a chart of confidence ticket by ticket against the 0.80 line.',
-        ratio: 2400 / 1500,
-      },
-      {
-        src: '/work/triage/queue.jpg',
-        alt: 'Review queue: 37 tickets awaiting review, with filters by category and reason, and each ticket’s routing reason and confidence.',
-        ratio: 2400 / 1500,
-        upClose: false,
+        upClose: 'only',
       },
       {
         src: '/work/triage/ticket.jpg',
@@ -151,10 +141,16 @@ export const projects: Project[] = [
         upClose: false,
       },
       {
-        src: '/work/triage/confidence.jpg',
-        alt: 'An auto-resolved ticket: the confidence breakdown clears the 0.80 threshold by 0.03, above the drafted reply with its two citations.',
+        src: '/work/triage/queue.jpg',
+        alt: 'Review queue: 37 tickets awaiting review, with filters by category and reason, and each ticket’s routing reason and confidence.',
         ratio: 2400 / 1500,
         upClose: false,
+      },
+      {
+        src: '/work/triage/dashboard.jpg',
+        caption: 'Confidence against the 0.80 line',
+        alt: 'Dashboard: 37 of 40 runs completed, 37.5% auto-resolved, 62.5% sent to a person, 58.9 seconds average time to draft, and a chart of confidence ticket by ticket against the 0.80 line.',
+        ratio: 2400 / 1500,
       },
     ],
   },
@@ -166,7 +162,7 @@ export const projects: Project[] = [
     role: 'Founder, with AI coding agents',
     category: 'Compliance desk for NYC apartment buildings',
     tier: 'featured',
-    note: 'Pre-launch. The live demo runs on an invented firm, and there are no paying customers yet. Every building, person, and firm in the pictures is invented.',
+    note: 'Pre-launch, with no paying customers yet. The demo and every picture use an invented firm.',
     film: {
       src: '/work/residenceos/film.mp4',
       small: '/work/residenceos/film-small.mp4',
@@ -190,15 +186,15 @@ export const projects: Project[] = [
     },
     details: [
       {
-        src: '/work/residenceos/skyline.webp',
-        caption: 'The homepage, drawn live in 3D',
-        alt: 'ResidenceOS homepage: the Manhattan skyline at dusk above the name ResidenceOS and the line “The compliance desk for New York apartment buildings”.',
-        ratio: 2000 / 1149,
-      },
-      {
         src: '/work/residenceos/this-week.webp',
         caption: 'The weekly list',
         alt: 'This week, for a firm with four buildings: 1 deadline overdue, 21 due soon, 9 later, a year-ahead grid by building, and what is waiting for a person to confirm.',
+        ratio: 2000 / 1250,
+      },
+      {
+        src: '/work/residenceos/one-deadline.webp',
+        caption: 'One deadline, and why it applies',
+        alt: 'The page for one gas inspection deadline: December 31, 2026, why that date applies, two missing papers, and the plumber to call.',
         ratio: 2000 / 1250,
       },
       {
@@ -206,22 +202,11 @@ export const projects: Project[] = [
         caption: 'Prompt injection, caught and shown',
         alt: 'A gas certification with planted instructions. The app lists each passage “of the kind used to trick a computer” and says it did not act on any of it.',
         ratio: 2000 / 1250,
+        upClose: 'only',
       },
       {
-        src: '/work/residenceos/headline.webp',
-        alt: '“One list, every Monday, for every building you manage”, beside a city at night seen from above, with labels for the districts whose gas deadlines come next.',
-        ratio: 2000 / 1149,
-        upClose: false,
-      },
-      {
-        src: '/work/residenceos/year-ahead.webp',
-        alt: 'One building’s deadlines across twelve months, each marked with the day it is due.',
-        ratio: 2000 / 1250,
-        upClose: false,
-      },
-      {
-        src: '/work/residenceos/sign-in.webp',
-        alt: 'Sign-in form over a scene of small snow-topped brick buildings.',
+        src: '/work/residenceos/violations.webp',
+        alt: 'City violations: 14 open, counted by severity, with a note on which buildings could not be checked and since when.',
         ratio: 2000 / 1250,
         upClose: false,
       },
@@ -235,7 +220,7 @@ export const projects: Project[] = [
     role: 'Tech and product lead, with AI coding agents',
     category: 'AI-assisted tax filing for international students',
     tier: 'featured',
-    note: 'A working prototype for tax year 2025, not launched yet. The code is on GitHub. The screenshots and film are a production build with a made-up student, Ming Chen. The papers are test data rather than photos; the forms and refunds are real output of the tax engine.',
+    note: 'A working prototype, not launched yet. The student and the papers are made up; the forms and refunds are real output of the tax engine.',
     film: {
       src: '/work/quadtax/film.mp4',
       small: '/work/quadtax/film-small.mp4',
@@ -262,17 +247,12 @@ export const projects: Project[] = [
         caption: 'Papers in, tax return out',
         alt: 'QuadTax landing page: “Your papers in. Your US tax return out.”, beside a passport, W-2, I-20, I-94 and 1042-S.',
         ratio: 2400 / 1500,
+        upClose: 'only',
       },
       {
         src: '/work/quadtax/papers.jpg',
         caption: 'Five papers read in one drop',
         alt: 'Step one, “Add your papers”: a passport, I-94, I-20, W-2 and 1042-S, all read.',
-        ratio: 2400 / 1500,
-      },
-      {
-        src: '/work/quadtax/forms-ready.jpg',
-        caption: 'Forms ready to sign and mail',
-        alt: 'Step three, “Your forms are ready”: a $511 federal refund and a $319 New York refund, each with its PDF, mailing address, and checklist.',
         ratio: 2400 / 1500,
       },
       {
@@ -282,16 +262,10 @@ export const projects: Project[] = [
         upClose: false,
       },
       {
-        src: '/work/quadtax/form.jpg',
-        alt: 'The landing page shows a real 1040-NR filling itself in: “AI only reads. The tax itself is plain, tested code.”',
+        src: '/work/quadtax/forms-ready.jpg',
+        caption: 'Forms ready to sign and mail',
+        alt: 'Step three, “Your forms are ready”: a $511 federal refund and a $319 New York refund, each with its PDF, mailing address, and checklist.',
         ratio: 2400 / 1500,
-        upClose: false,
-      },
-      {
-        src: '/work/quadtax/refund.jpg',
-        alt: '“And money comes back”: $511.00 federal, $319.00 New York, and $1,912.50 of Social Security and Medicare, $2,742.50 in total, from the engine’s run for a made-up student.',
-        ratio: 2400 / 1500,
-        upClose: false,
       },
     ],
   },
