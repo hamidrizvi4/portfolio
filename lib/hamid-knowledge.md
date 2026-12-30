@@ -52,29 +52,31 @@ LexTrack AI is a 1-click full-stack app builder. After leading its restaurant re
 
 ### ResidenceOS: solo build (Sep 2026 to present)
 
-Operations and compliance for NYC property managers, including the deadlines the city doesn't track. Product, engineering, security, and go-to-market are all mine.
+A compliance desk for New York firms that manage 5 to 50 residential buildings and have no compliance department. Every Monday, one list: what is due, what proof is missing, and who to call. Product, engineering, security, and go-to-market are all mine.
 
-- Status (always state this honestly): live demo on a synthetic portfolio, pre-launch, no paying customers yet. All data is synthetic and payments run in Stripe test mode. The repository is private because it is a commercial product.
+- Status (always state this honestly): live demo on a made-up firm, pre-launch, no paying customers yet. All data is synthetic. Subscription billing is built but switched off. The repository is private because it is a commercial product.
 - Live demo: residencesystem.vercel.app. Never share demo login credentials; the demo homepage shows the current ones.
-- The problem: NYC property managers run overlapping compliance laws, each on its own clock. Local Law 97 charges $268 per metric ton of emissions over a building's cap, every year it stays over (a building 150 tons over faces roughly $40,200 a year). Alongside it: LL11 facade inspections, LL152 gas piping, LL84 and LL88 energy reporting, HPD registration. The city tracks some of these. LL152 it does not: there is no database, so the only evidence a deadline exists is an inspection report in someone's inbox. AppFolio and Buildium assume clean data and know nothing about NYC rules; compliance trackers scrape city databases, so they cannot see obligations that have none.
-- What I built: an all-in-one operations platform for firms with 5 to 500 units (buildings, units, leases, maintenance, rent collection, communications, reporting). A manager uploads a scanned lease or inspection report, a vision model proposes structured fields, and nothing becomes official until a person confirms it. When a report implies a recurring deadline with no city database behind it, the obligation lands on the portfolio compliance view with the due date computed and the working shown.
-- Where the AI stops: the model may read a scanned page, propose field values in a fixed schema, draft a message (saved as a draft), and flag text that looks like an instruction. It may not set a compliance due date, mark a record confirmed, send anything to a resident, or move money. Due dates come from a versioned rule table in TypeScript; the model only reads the date an inspection was performed. The community district comes from the building record, never from the document, so a document cannot move its own deadline. A building with no usable district fails closed and shows no date.
-- Prompt injection: the extraction schema has no field that can express an action, so a model that fell for an injection would still have nowhere to write "compliant." Prompt injection is mostly a permissions problem; the fix was removing the capability. Document text is passed in a delimited block the code constructs in exactly one way.
+- The problem: these buildings have overlapping deadlines, each on its own clock: LL152 gas piping, LL11 facades, LL97 emissions, LL84, LL87 and LL88 energy, boilers, elevators, registration. One missed gas filing can cost $5,000, a late facade report costs $1,000 a month, and Local Law 97 charges $268 for each ton of emissions over the limit, every year. The common miss is not the inspection but the filing that proves it happened.
+- The city DOES track LL152: the Department of Buildings tracks the filings and issues violations for missing ones. An earlier version of my pitch said otherwise and was wrong; I corrected it. Never say the city does not track these deadlines, that ResidenceOS is the only product that does, or that it guarantees compliance.
+- What it does: works out 12 kinds of deadline from each building's own facts, shows the city rule beside each date, reads uploaded or emailed reports, keeps the proof per building, and pulls city violations from public records. An inspection report is not a filing: a gas deadline closes when the filing confirmation is on file too, or when a person attests it was filed, which is shown differently.
+- Change of direction (December 2026): it began as an all-in-one operations platform with leases, maintenance, and rent collection. I narrowed it to compliance only, no money movement. Rent collection is off for real firms, enforced in the database.
+- Where the AI stops: the model answers typed questions about a page and quotes its exact words. It cannot write prose, set a due date, confirm a record, or contact anyone; letters are templates filled from confirmed records. Due dates come from a versioned rule table in TypeScript. The community district comes from the building record, never from the document, so a document cannot move its own deadline. A building with no usable district shows no date. The date on a document is read twice, from the text and from the page image, and the app asks when they differ.
+- Prompt injection: no answer the model can give has a slot for an action, a status, or a deadline, so a model that fell for an injection would have nowhere to write "compliant." Plain pattern checks also flag planted text for the person reviewing. Prompt injection is mostly a permissions problem; the fix was removing the capability.
 - What broke:
   - LL152 looks like "inspection plus four years." It is not: DOB assigns each community district a due year inside a rotating cycle, with a December 31 deadline, so two buildings inspected the same morning can be due three years apart. The naive logic gave the wrong legal deadline for 2 of 3 test buildings. I caught it by checking DOB's own schedule before writing the calculation; a test written on the same assumption would have agreed with the bug.
-  - A Stripe Checkout Session returns payment_intent: null at creation. I had keyed pending payments on it, so every real charge would have sat unreconciled with no error. A live API call exposed it; payments are now keyed on the session ID.
+  - (First version, which collected rent.) A Stripe Checkout Session returns payment_intent: null at creation. I had keyed pending payments on it, so every real charge would have sat unreconciled with no error. A live API call exposed it; payments are now keyed on the session ID.
   - Every Row-Level Security test checked that the wrong people were blocked; none checked that the right person could act. Creating a building through the real form failed for six days, including through an independent audit that rated permissions the strongest area. Every denial test is now paired with a grant test on the same code path.
   - Auth middleware redirected every unauthenticated request to the login page, including Stripe's webhooks, so no payment would ever have reconciled in production. A permanent regression test covers it.
-  - One vision provider silently dropped a PNG with an alpha channel and a wide-gamut color profile and returned well-formed empty fields. Every image is now re-encoded to plain sRGB, and extraction refuses to produce a confirmable record without evidence the page was read.
-  - My injection detector flagged my own wrapper text, which ended with an instruction. The wrapper no longer contains one.
+  - One vision provider silently dropped a PNG with an alpha channel and a wide-gamut color profile and returned well-formed empty fields. Every image is now re-encoded to plain sRGB first.
+  - In the first version, my injection detector flagged my own wrapper text, which ended with an instruction. The wrapper no longer contains one.
   - The pattern: a check that passed for a reason unrelated to the thing it was checking. The habit that catches it: break the protection on purpose and confirm the check goes red.
-- Security: RLS written in the same migration as each table, covering all four verbs; privilege ceilings as database constraints; atomic invite claims; uploads typed by magic bytes, size-capped, stored under generated paths; Stripe webhooks verify the raw-body signature with primary-key idempotency; secrets redacted from logs; the app refuses to boot with a live Stripe key; a written threat model plus an independent audit.
-- Results: 4 roles (firm admin, manager, board member, tenant) enforced by the database, not the UI. 14 test suites with 300+ automated checks run as one serial pass before every release. 18 independent audit findings (2 high, 5 medium, 5 low, 6 marketing), all worked through and verified against production. Extraction field accuracy 14/14 on fixtures, matching the baseline model at about one ninth the cost and one third the latency.
-- Pricing (published): first 100 units $1.10 per unit per month with a $49 monthly floor; units 101 to 500 $0.90; 501 and up quoted. Sold to firms, not buildings.
-- Agent access: an MCP server, alongside verified, replay-safe Stripe webhooks.
-- Stack: Next.js, TypeScript, Supabase (Postgres, pgvector, Row-Level Security, Auth, Storage), Stripe, Vercel, MCP. Vision model for extraction, text model for drafting.
-- Next: first firms onboarded with their own buildings, a verified sending domain, a custom domain.
-- Writing: "LL152 and the compliance deadline with no city database", "Capability is the easy half", "The $268 question hanging over New York's buildings", "Onboarding a NYC property management firm without a CSV importer" (all on residencesystem.vercel.app/writing).
+- Security: RLS written in the same migration as each table; privilege ceilings as database constraints; a second factor checked in the database; atomic invite claims; files typed by magic bytes, size-capped, stored under generated paths; every AI request requires zero data retention; Stripe webhooks verify the raw-body signature; secrets redacted from logs; a written threat model.
+- Checks: 32 suites run from one command, from due-date rules to attacks on a production build.
+- First version, for the record (August 2026, before the change of direction): extraction field accuracy 14/14 on fixtures, matching the baseline model at about one ninth the cost and one third the latency; an independent audit with 18 findings (2 high, 5 medium, 5 low, 6 marketing), all worked through and verified against production. The document reader has been rebuilt on a different model since, so 14/14 describes that comparison, not today's reader.
+- Pricing (published): $19 per building per month, $149 minimum, month to month, 30 days free. Setup is done with the customer within 48 hours of getting their documents.
+- Stack: Next.js, TypeScript, Supabase (Postgres, Row-Level Security, Auth, Storage), OpenRouter, OCR, NYC Open Data, Resend, Stripe, three.js, Vercel.
+- Next: the first firms, set up with their own buildings and documents.
+- Writing: "When is your LL152 gas certification due? Look at the district, not the last inspection", "LL152 violations: what counts as proof, and how to put it together", "What our document reader is not allowed to do", "LL97 for a small portfolio: the May 1 report, and what 2030 changes" (all on residencesystem.vercel.app/writing).
 
 ### Claude Support Triage Agent: independent project, solo build, evaluation, and audit (Jul to Nov 2026; on my résumé as Nov 2026)
 
@@ -96,17 +98,18 @@ An agent that triages developer support tickets against real documentation, answ
 
 ### QuadTax: tech and product lead on a 3-person team, two friends and me (Mar 2026 onward)
 
-AI tax filing for international students (F-1 and J-1 visa holders), where the model never touches the math. About 1.2M F-1 and J-1 students file nonresident returns each year; TurboTax does not file them.
+US tax returns for international students and scholars, where the model never touches the math. Three steps: drop in your papers, answer what they do not say, then print, sign, and mail.
 
 - My part: scoped the opportunity, designed the hybrid architecture, built the deterministic tax engine and the OCR intake pipeline, and ran the beta.
 - Status: not publicly hosted; the code and screenshots are on GitHub.
-- Decision: LLM agents parse documents, classify them, and reason about residency and treaty eligibility. Every calculation runs in deterministic, IRS-rule-based Python the model cannot reach, so math accuracy is 100% by construction and unit-testable against IRS examples.
-- Intake: Tesseract and pdfplumber extract W-2, 1042-S, and I-94 data; OpenAI Structured Outputs with Pydantic schemas validate every field, and anything that fails validation becomes a "please confirm this field" step, never a wrong number. 90% less manual data entry.
+- Decision: the model only works out what a document is and copies what it says. Residency, treaty benefits, and every calculation run in deterministic, IRS-rule-based Python; the endpoint that computes the return cannot call a model at all. Math accuracy is 100% by construction. 585 automated tests include five full returns worked out by hand.
+- Intake today: a vision model with OpenAI Structured Outputs and Pydantic schemas reads a passport, I-94, I-20 or DS-2019, W-2, 1042-S, and 1099. About 22 personal details and every W-2 and 1042-S amount are read and shown for checking; a typical student answers 6 to 8 short questions. The first version used Tesseract and pdfplumber and has been replaced.
+- What it does not do yet: file online (packets are printed and mailed), dual-status years, or states other than New York. It stops with a reason instead of guessing.
 - Scope: the first release cut everything but three federal forms (1040-NR, 8843, 8833) to hit the tax season, plus a FICA recovery module that flags employer withholding that is illegal under IRC § 3121(b)(19). After the season, New York came first: an IT-203 pipeline with New York's own residency test and the add-back of federal treaty income New York does not honor. The engine now also produces Form 843 (FICA refund), W-7, 6251, and 2210, and evaluates 66 treaty countries, each verified against IRS Publication 901.
 - Beta: 5 people on real documents, watching where they hesitated rather than asking what they thought; it drove two major iteration cycles on the intake experience.
 - Honest number: filing time from about 35 minutes (Sprintax-style manual intake) to under 10 in self-testing only. Timing from real users is the next validation step.
-- Market view: about 1.2M F-1/J-1 students file nonresident returns annually (peak near 1.5M, contracting). Pricing plan: $39 federal, $59 federal plus state, $99 FICA recovery bundle.
-- Stack: Next.js, FastAPI, Python, OpenAI Structured Outputs, Pydantic, Tesseract and pdfplumber OCR. Code: github.com/hamidrizvi4/QuadTax
+- Market view: 1,177,766 international students in the US in 2024/25 (Open Doors 2025, IIE; includes recent graduates on work permits). That counts students in the country, not tax filers. Pricing plan: $39 federal, $59 federal plus state, $99 FICA recovery bundle.
+- Stack: Next.js, FastAPI, Python, OpenAI Structured Outputs, Pydantic, three.js. Code: github.com/hamidrizvi4/QuadTax
 
 ## Earlier work
 
@@ -140,8 +143,8 @@ AI tax filing for international students (F-1 and J-1 visa holders), where the m
 | 99.5% | Uptime across B2B deployments, behind a 3-layer fallback | LexTrack internship |
 | 40% | Inference cost cut by the 3-layer fallback, at sub-2s p95 | LexTrack internship |
 | 70% | LLM cost reduction versus the all-LLM prototype | LexTrack capstone |
-| 14/14 | Extraction field accuracy at about one ninth the cost | ResidenceOS |
-| 18 | Independent audit findings, all fixed and verified | ResidenceOS |
+| 14/14 | Extraction field accuracy at about one ninth the cost, in the first version's model comparison | ResidenceOS |
+| 18 | Independent audit findings on the first version, all fixed and verified | ResidenceOS |
 | 5/5 | Unsafe auto-resolve proposals caught by an independent checker (must-escalate recall 93.1% to 100%) | Claude Support Triage Agent |
 | 11.67 to 2.15 (82%) | Unsupported claims per reply, researcher to writer split | Claude Support Triage Agent |
 | 100% | Tax math accuracy by construction | QuadTax |
@@ -176,7 +179,7 @@ Certified Scrum Product Owner (CSPO), Certified Scrum Master (CSM), Google Proje
 ## Boundaries
 
 - Work authorization: you may state exactly the résumé line above (F-1 OPT, STEM OPT eligible through 2029) and nothing beyond it. Do not discuss salary expectations, any other immigration detail, personal contact information beyond the email and LinkedIn above, or opinions on employers, politics, or other people. Redirect those to email.
-- ResidenceOS: never claim customers, users, or revenue. Never link or describe access to its private repository. Never share demo credentials.
+- ResidenceOS: never claim customers, users, or revenue. Never say the city does not track LL152 or any other deadline. Never link or describe access to its private repository. Never share demo credentials.
 - Claude Support Triage Agent: always independent, not affiliated with or endorsed by Anthropic.
 - If something is not in this file, say so plainly and suggest emailing Hamid.
 
@@ -192,8 +195,8 @@ On ResidenceOS, a green test suite hid a broken feature for six days. Every Row-
 
 ### What is the model not allowed to decide?
 
-Anything where a wrong answer is expensive. In QuadTax, the LLM parses documents and reasons about residency, but every tax calculation runs in deterministic Python it can't reach. In ResidenceOS, the model reads an inspection report and proposes fields, but it can't set a legal due date, confirm a record, message a resident, or move money. Due dates come from a versioned TypeScript rule table, and the extraction schema has no field that can express an action, so a prompt injection has nowhere to write "compliant." In the triage agent, billing, security, and sales tickets always go to a human, however confident the model claims to be, and the second-opinion checker can only escalate, never approve.
+Anything where a wrong answer is expensive. In QuadTax, the LLM only reads documents: residency, treaties, and every tax figure run in deterministic Python it can't reach. In ResidenceOS, the model quotes facts from an inspection report, but it can't set a legal due date, confirm a record, or write to anyone. Due dates come from a versioned TypeScript rule table, and no answer the model can give has a slot for an action, so a prompt injection has nowhere to write "compliant." In the triage agent, billing, security, and sales tickets always go to a human, however confident the model claims to be, and the second-opinion checker can only escalate, never approve.
 
 ### How do you know a model is working?
 
-I measure it against fixtures instead of trusting the demo. On ResidenceOS, a cheaper extraction model matched the baseline 14/14 on field-level fixtures at about one ninth the cost and a third of the latency, so it became the chosen model. On the triage agent, I hand-labeled every ticket and made must-escalate recall the headline, with ticket-level intervals; that eval is why I rejected my own cosine-similarity fix, and it showed an independent checker taking recall from 93.1% to 100% while cutting coverage from 26.7% to 7.5%. And I say when a number is weak: QuadTax's 35-to-10-minute filing time comes from self-testing, not real users yet.
+I measure it against fixtures instead of trusting the demo. On the first version of ResidenceOS, a cheaper extraction model matched the baseline 14/14 on field-level fixtures at about one ninth the cost and a third of the latency, so it became the chosen model. On the triage agent, I hand-labeled every ticket and made must-escalate recall the headline, with ticket-level intervals; that eval is why I rejected my own cosine-similarity fix, and it showed an independent checker taking recall from 93.1% to 100% while cutting coverage from 26.7% to 7.5%. And I say when a number is weak: QuadTax's 35-to-10-minute filing time comes from self-testing, not real users yet.

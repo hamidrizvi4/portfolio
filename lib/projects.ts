@@ -155,7 +155,7 @@ export const projects: Project[] = [
     role: 'Solo build',
     category: 'Document intelligence for NYC compliance',
     tier: 'featured',
-    note: 'Pre-launch. The live demo runs on a synthetic portfolio with Stripe in test mode, and there are no paying customers yet.',
+    note: 'Pre-launch. The live demo runs on a made-up firm, and there are no paying customers yet.',
     film: {
       src: '/work/residenceos/film.mp4',
       small: '/work/residenceos/film-small.mp4',

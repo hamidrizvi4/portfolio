@@ -192,12 +192,12 @@ export const deepDives: DeepDive[] = [
   {
     slug: 'residenceos',
     subtitle:
-      "Operations and compliance for NYC property managers, including the deadlines the city doesn't track. AI reads the paperwork, plain code computes the legal deadlines, and a human confirms everything.",
-    stack: ['Next.js', 'TypeScript', 'Supabase (Postgres, pgvector, RLS, Auth, Storage)', 'Stripe', 'Vercel', 'Vision + text model routing', 'MCP server'],
+      'A compliance desk for New York firms that manage 5 to 50 apartment buildings. Every Monday, one list: what is due, what proof is missing, and who to call. AI reads the paperwork, plain code computes the legal deadlines, and a person confirms everything.',
+    stack: ['Next.js', 'TypeScript', 'Supabase (Postgres, RLS, Auth, Storage)', 'OpenRouter', 'OCR', 'NYC Open Data', 'Resend', 'Stripe', 'three.js', 'Vercel'],
     myRole: [
-      'Solo build: product, engineering, security, and go-to-market. ResidenceOS is an all-in-one operations platform for small and mid-sized NYC property management firms, between 5 and 500 units, covering buildings, units, leases, maintenance, rent collection, communications, and reporting.',
-      'Two things set it apart. It turns messy paperwork into tracked obligations: a manager uploads a scanned lease or inspection report, the system proposes structured fields, and nothing becomes official until a person confirms it. And it tracks the obligations the city doesn\'t: when an inspection report implies a recurring deadline with no city database behind it, ResidenceOS puts it on the portfolio compliance view with the date computed and the working shown.',
-      'The repository is private because this is a commercial product. The live demo runs on a synthetic portfolio with real Stripe in test mode. There are no paying customers yet.',
+      'Solo build: product, engineering, security, and go-to-market. ResidenceOS is for New York firms that manage 5 to 50 residential buildings and have no compliance department. It works out 12 kinds of deadline from each building\'s own facts, and keeps the proof for each one, per building and ready to send.',
+      'It started as an all-in-one operations platform with leases, maintenance, and rent collection. In December 2026, after a business review, I narrowed it to compliance only, with no money movement.',
+      'The repository is private because this is a commercial product. The live demo runs on a made-up firm. There are no paying customers yet.',
     ],
     architecture: {
       person: 'Manager',
@@ -207,8 +207,8 @@ export const deepDives: DeepDive[] = [
         {
           tone: 'person',
           label: 'Manager · upload',
-          title: 'A scanned lease or inspection report.',
-          note: 'PDF or image. Every upload is untrusted input.',
+          title: 'An inspection report or a filing.',
+          note: 'Uploaded or emailed in. Every file is untrusted input.',
         },
         {
           tone: 'rules',
@@ -225,19 +225,19 @@ export const deepDives: DeepDive[] = [
         },
         {
           tone: 'model',
-          label: 'Vision model',
+          label: 'Two readings',
           decision: 3,
-          text: 'Reads the page and proposes values in a fixed JSON schema.',
-          chips: ['Proposed fields', 'Inspection date', 'Injection flag'],
-          meta: 'No schema field can express an action',
-          note: 'Document text arrives in one delimited block, never concatenated into instructions.',
+          text: 'The model quotes the date from the text, then picks it from the page image. If the two differ, the person is asked.',
+          chips: ['Quoted facts', 'Inspection date', 'Building address'],
+          meta: 'It cannot write a sentence, only answer typed questions',
+          note: 'Plain pattern checks flag text written to trick a computer.',
         },
         {
           tone: 'person',
           label: 'needs_review',
           decision: 1,
-          text: 'A person confirms or edits every proposed field.',
-          note: 'Nothing becomes official until someone has looked at it.',
+          text: 'A person confirms or corrects every field, beside the page it came from.',
+          note: 'The database refuses a confirmation from anyone else, our own staff included.',
         },
         {
           tone: 'rules',
@@ -252,9 +252,9 @@ export const deepDives: DeepDive[] = [
         },
         {
           tone: 'person',
-          label: 'Portfolio compliance view',
-          title: 'compliance_obligation',
-          note: 'Source: extracted_from_document, linked back to the page with the derivation visible.',
+          label: 'This week',
+          title: 'One list, every Monday.',
+          note: 'What is due, what proof is missing, and who to call. A deadline closes when the filing confirmation is on file, not when the inspection is done.',
         },
       ],
     },
@@ -266,9 +266,9 @@ export const deepDives: DeepDive[] = [
         tradeoff:
           'Letting the model decide is less code, but a model-set due date on a legal obligation is a wrong answer nobody can audit. Drawing a boundary means writing and versioning the rules by hand, and putting a human confirmation step in front of every record.',
         call:
-          'A hard boundary. The model may read a scanned page, propose field values in a fixed schema, draft a message (saved as a draft), and flag text that looks like an instruction. It may not set a compliance due date, mark a record confirmed, send anything to a resident, or move money. Due dates come from a versioned rule table in TypeScript, and the model only reads the date an inspection was performed.',
+          'A hard boundary. The model may answer typed questions about a page and quote its exact words. It may not set a due date, confirm a record, or write to anyone. Letters are templates filled from confirmed records. Due dates come from a versioned rule table in TypeScript, and the model only reads the date an inspection was performed.',
         result:
-          'The community district comes from the building record, never from the document, so a document cannot move its own deadline. A building with no usable district fails closed and shows no date at all. Every obligation links back to its source document with the derivation visible.',
+          'The community district comes from the building record, never from the document, so a document cannot move its own deadline. A building with no usable district fails closed and shows no date at all. The database itself refuses a confirmed date from a job, a webhook, a model, or our own setup staff.',
       },
       {
         title: 'Check the city\'s schedule before writing the math',
@@ -288,26 +288,30 @@ export const deepDives: DeepDive[] = [
         tradeoff:
           'A detector alone is a guessing game, and it cannot tell instructions that belong from instructions that were smuggled in. Removing what the model is able to do is less clever but holds even when detection misses.',
         call:
-          'Prompt injection is mostly a permissions problem, so I removed the capability. The extraction schema has no field that can express an action, and document text is passed in a delimited block the code constructs in exactly one way, never concatenated into instructions. Detection still runs, as a signal for the reviewer.',
+          'Prompt injection is mostly a permissions problem, so I removed the capability. The model can only pick from options or quote the page, and no answer has a slot for an action, a status, or a deadline. Detection still runs as a second fence, in plain code, because in testing the model read straight past a page that said "ignore all previous instructions."',
         result:
-          'A model that fell for an injection would still have nowhere to write "compliant." In the demo, a document with planted instructions is flagged, none of it is obeyed, and no status changes.',
+          'A model that fell for an injection would still have nowhere to write "compliant." In the demo, a report with planted instructions has each passage shown in red, none of it is obeyed, and nothing changes until a person has seen it.',
       },
       {
-        title: 'Sell to the firm and publish the price',
+        title: 'Sell the list, not the platform',
         setup:
-          'NYC buildings can be sold to self-managed boards one at a time or to the management firms that run whole portfolios. The incumbents gate pricing behind quotes and unit minimums.',
+          'The first version did everything a management firm does: units, leases, maintenance, rent, and compliance, priced per apartment. That put it up against established property software on every screen.',
         tradeoff:
-          'Per-building sales are a separate sale for every building. Selling to firms means a sales-assisted onboarding, but one firm managing 40 buildings is one sale covering hundreds of units.',
+          'An all-in-one is a bigger product with more reasons to buy, and every one of them means replacing something a firm already uses. A compliance desk is a smaller product, but a firm can start with it on Monday and change nothing else.',
         call:
-          'Sell to the firm, with graduated per-door pricing published in full: $1.10 per unit for the first 100 units with a $49 floor, $0.90 for units 101 to 500, quoted above that. No unit minimum, no quote gate.',
+          'Compliance only, for firms with 5 to 50 buildings. Rent collection is off for real firms, enforced in the database. One published price: $19 per building per month, $149 minimum, month to month, 30 days free.',
         result:
-          'Onboarding is the demo: a new firm uploads its existing leases and inspection reports on the first call and watches them get structured. The step that is normally the worst part of adopting new software becomes the pitch.',
+          'The product became one sentence: what is due, what proof is missing, and who to call. Setup is done with the customer, within 48 hours of getting their documents, and our staff can prepare a date but never confirm it. It is still pre-launch, so whether firms pay for it is the open question.',
       },
     ],
     lessons: [
       {
+        title: 'The claim I had to take back',
+        body: 'I built the first pitch on the idea that the city does not track LL152 gas inspections. It does: the Department of Buildings tracks the filings and issues violations for missing ones. I corrected it and wrote down what the product may and may not claim. The real gap is on the firm\'s side, where an inspection gets done and the filing that proves it does not.',
+      },
+      {
         title: 'The payment that would have stayed pending forever',
-        body: 'A Stripe Checkout Session returns payment_intent: null at creation. I had keyed pending payments on that field, so every real charge would have sat unreconciled with no error anywhere. A live API call exposed it. Payments are now keyed on the session ID, and a test asserts the null directly against the live API.',
+        body: 'The first version collected rent. A Stripe Checkout Session returns payment_intent: null at creation. I had keyed pending payments on that field, so every real charge would have sat unreconciled with no error anywhere. A live API call exposed it. Payments are now keyed on the session ID, and a test asserts the null directly against the live API.',
       },
       {
         title: 'A green test suite that hid a broken feature',
@@ -319,11 +323,11 @@ export const deepDives: DeepDive[] = [
       },
       {
         title: 'The image that blinded the model',
-        body: 'One vision provider silently dropped a PNG with an alpha channel and a wide-gamut color profile. It returned a well-formed response with every field empty, as if no image had been attached. Every image is now re-encoded to plain sRGB first, and extraction refuses to produce a confirmable record if the response shows no evidence the page was read.',
+        body: 'One vision provider silently dropped a PNG with an alpha channel and a wide-gamut color profile. It returned a well-formed response with every field empty, as if no image had been attached. My injection test passed too, because the model never saw the attack. Every image is now re-encoded to plain sRGB first.',
       },
       {
         title: 'The detector that flagged itself',
-        body: 'My own wrapper text ended with an instruction. My injection detector flagged it as planted. A detector cannot tell instructions that belong from instructions that were smuggled in, so the wrapper no longer contains one.',
+        body: 'In the first version, my own wrapper text ended with an instruction. My injection detector flagged it as planted. A detector cannot tell instructions that belong from instructions that were smuggled in, so the wrapper no longer contains one.',
       },
       {
         title: 'The pattern',
@@ -335,38 +339,37 @@ export const deepDives: DeepDive[] = [
         title: 'Security and trust',
         items: [
           'Row-Level Security written in the same migration that creates each table, covering all four verbs, never select-only.',
-          'Privilege ceilings expressed as database constraints. A firm admin cannot be created through any invite path, even with the service role.',
+          'Privilege ceilings expressed as database constraints. A firm admin cannot be created through any invitation.',
           'Invite claims are a single atomic statement, so two concurrent signups cannot both win.',
-          'Uploads are typed by magic bytes only, size-capped, and stored under generated paths. The uploaded filename never touches a path.',
+          'Uploaded and emailed files are typed by magic bytes only, size-capped, and stored under generated paths. The uploaded filename never touches a path.',
           'Stripe webhooks verify the raw-body signature, and idempotency is enforced by a primary key, not by application logic.',
-          'Secrets are redacted from every logging path, and the app refuses to boot with a live Stripe key.',
-          'A per-firm demo flag blocks writes for demo accounts without blocking a real customer.',
-          'A written threat model, plus an independent audit of the code, database, payment path, AI pipeline, and marketing site. Findings were fixed and verified against production.',
+          'Secrets are redacted from every logging path, and the app refuses to boot with a live Stripe key unless live billing is also switched on.',
+          'A second factor is checked in the database, not only on the sign-in page.',
+          'Every AI request requires zero data retention. A provider that keeps documents is refused.',
+          'A written threat model. The first version also had an independent audit, and its findings were fixed and verified against production.',
         ],
       },
       {
         title: 'Where it stands and what\'s next',
         items: [
-          'A live demo on a synthetic portfolio, with real Stripe in test mode. No paying customers yet.',
-          'An MCP server gives agents access to the platform, alongside verified, replay-safe Stripe webhooks.',
-          'Next: first firms onboarded with their own buildings, a verified sending domain for mail, and a custom domain.',
-          'Later: a hybrid onboarding path once volume justifies removing the sales step.',
-          'The product shows its own correction rates inside the app: how often a human edited an extraction, overrode a triage suggestion, or rewrote a draft. I would rather publish a number that can move than claim an accuracy figure.',
+          'A live demo on a made-up firm. No paying customers yet, and subscription billing is built but switched off.',
+          'Next: the first firms, set up with their own buildings and documents.',
+          'The product counts how often a person changed what was read, and shows it in the app. I would rather publish a number that can move than claim an accuracy figure.',
         ],
       },
     ],
     outcomes: [
-      { stat: '4 roles', label: 'Firm admin, manager, board member, tenant, each enforced by the database, not the UI' },
-      { stat: '14/14', label: 'Extraction field accuracy, matching the baseline model at about one ninth the cost and one third the latency' },
-      { stat: '18', label: 'Independent audit findings (2 high, 5 medium, 5 low, 6 marketing), all worked through and verified against production' },
-      { stat: '14 suites', label: '300+ automated checks, run as one serial pass before every release' },
-      { stat: 'From $49/mo', label: 'Published per-door pricing, no unit minimum, no quote gate' },
-      { stat: '0', label: 'Paying customers yet. Pre-launch, synthetic data, Stripe in test mode' },
+      { stat: '12', label: 'Kinds of deadline, each worked out from the building\'s own facts with the city rule beside it' },
+      { stat: '2 of 3', label: 'Test buildings where "last inspection plus four years" gave the wrong legal deadline' },
+      { stat: '2 papers', label: 'Kept for a gas deadline: the inspection report and the proof of filing' },
+      { stat: '32', label: 'Check suites in one command, from due dates to attacks on a production build' },
+      { stat: '$19', label: 'Per building per month, $149 minimum. One published price' },
+      { stat: '0', label: 'Paying customers yet. Pre-launch, with made-up data' },
     ],
     retro: [],
     cta: {
       type: 'demo',
-      label: 'See it run on a synthetic portfolio',
+      label: 'See it run on a made-up firm',
       href: 'https://residencesystem.vercel.app',
     },
   },
@@ -684,43 +687,43 @@ export const deepDives: DeepDive[] = [
   {
     slug: 'quadtax',
     subtitle:
-      'An AI tax engine for the roughly 1.2 million F-1 and J-1 students who file US nonresident returns each year, and why the most important architecture decision was where AI is not allowed to go.',
-    stack: ['Next.js', 'FastAPI', 'Python', 'OpenAI Structured Outputs', 'Pydantic', 'Tesseract and pdfplumber OCR'],
+      'US tax returns for international students: drop in your papers, answer 6 to 8 short questions, and print forms that are ready to sign and mail. And why the most important architecture decision was where AI is not allowed to go.',
+    stack: ['Next.js', 'FastAPI', 'Python', 'OpenAI Structured Outputs', 'Pydantic', 'three.js'],
     myRole: [
-      'Tech and product lead on a three-person team. I scoped the zero-to-one opportunity, designed the hybrid architecture, built the deterministic tax engine and the OCR intake pipeline, and ran the beta. The calls documented below were mine to make and defend.',
+      'Tech and product lead on a three-person team. I scoped the zero-to-one opportunity, designed the hybrid architecture, built the deterministic tax engine and the document intake, and ran the beta. The calls documented below were mine to make and defend.',
       'A three-person team with no external boss means you are your own stakeholders, and we treated that seriously. We killed scope creep in standing reviews: state returns, amended filings, and a dozen visa edge cases all got argued for and cut from the first release. We caught each other gold plating more than once, polish on screens no beta user had asked for, and pulled the time back into intake. And when two credible approaches collided, deterministic rules versus letting the model reason about brackets being the biggest, we made the case to each other with prototypes and picked a side rather than splitting the difference.',
     ],
     architecture: {
       person: 'Filer',
-      caption: 'The line through the middle is the product: models read and reason, Python does every number.',
+      caption: 'The line through the middle is the product: models read, Python does everything after that.',
       steps: [
         {
           tone: 'person',
           label: 'Filer · upload',
-          title: 'Photograph your W-2.',
-          note: 'Replaces 35 minutes of copying numbers into form fields.',
-          chips: ['W-2', '1042-S', 'I-94'],
+          title: 'Drop in your papers.',
+          note: 'PDFs, scans, or photos, in any order. No sorting.',
+          chips: ['Passport', 'I-94', 'I-20 / DS-2019', 'W-2', '1042-S', '1099'],
         },
         {
           tone: 'model',
-          label: 'Intake agents',
+          label: 'Document reader',
           decision: 2,
-          text: 'Tesseract and pdfplumber extract the page, OpenAI Structured Outputs fills Pydantic schemas.',
-          chips: ['Parse', 'Classify', 'Residency', 'Treaty eligibility'],
-          meta: 'Every field validates against a typed contract',
+          text: 'A vision model works out what each paper is and copies its fields into Pydantic schemas, with OpenAI Structured Outputs.',
+          chips: ['Classify', 'Transcribe'],
+          meta: 'It copies. It never calculates',
         },
         [
           {
             tone: 'rules',
-            label: 'Passes validation',
-            text: 'Flows straight into the return.',
-            note: '90% less manual data entry.',
+            label: 'On a paper',
+            text: 'Copied in, then shown for checking.',
+            note: 'About 22 personal details, and every W-2 and 1042-S amount.',
           },
           {
             tone: 'person',
-            label: 'Fails validation',
-            text: '"Please confirm this field."',
-            note: 'An OCR misread becomes a question, never a wrong number.',
+            label: 'Not on a paper',
+            text: 'Becomes a short question.',
+            note: '6 to 8 of them for a typical student.',
           },
         ],
         {
@@ -729,8 +732,8 @@ export const deepDives: DeepDive[] = [
           decision: 1,
           text: 'IRS rules written and tested by hand. The LLM cannot reach it.',
           list: [
-            'Brackets and treaty thresholds',
-            'Unit-tested against IRS examples',
+            'Residency, treaties, and brackets',
+            'Five full returns checked line by line by hand',
             'FICA recovery under IRC § 3121(b)(19)',
           ],
           meta: '100% math accuracy by construction',
@@ -739,9 +742,9 @@ export const deepDives: DeepDive[] = [
           tone: 'person',
           label: 'Filing package',
           decision: 3,
-          title: '35 min → <10 min',
+          title: 'Print, sign, and mail.',
           chips: ['1040-NR', '8843', '8833', '843 (FICA)', 'NY IT-203'],
-          note: 'Mail-ready federal and New York packets. Filing time is self-tested; a 5-person beta drove two iteration cycles on intake.',
+          note: 'One PDF per envelope, for the IRS and New York. Nothing is filed online yet.',
         },
       ],
     },
@@ -753,7 +756,7 @@ export const deepDives: DeepDive[] = [
         tradeoff:
           'Hand-coding IRS rules as deterministic Python is dramatically slower to build than prompting a model, as every bracket, treaty threshold, and form rule must be written and tested by hand. The all-LLM path ships faster and handles edge cases seemingly for free, but every output carries a small probability of a confidently wrong number, and in tax, one wrong number ends the user relationship permanently.',
         call:
-          'I drew a hard line through the architecture. LLM agents handle what they are actually good at: parsing documents, classifying them, and reasoning about residency and treaty eligibility. Every calculation runs through a deterministic, IRS-rule-based zone the LLM cannot reach. Trust and auditability over AI-everywhere, explicitly.',
+          'I drew a hard line through the architecture. The model does the one thing it is good at: working out what a document is and copying what it says. Residency, treaty benefits, and every calculation run in a deterministic, IRS-rule-based zone. The endpoint that computes the return cannot call a model at all. Trust and auditability over AI-everywhere, explicitly.',
         result:
           '100% mathematical accuracy by construction: the deterministic zone is unit-testable against IRS examples, which no prompt can guarantee. "The AI never does your math" also became the product\'s best trust pitch to skeptical users.',
       },
@@ -764,9 +767,9 @@ export const deepDives: DeepDive[] = [
         tradeoff:
           'Breadth (more form types, more states) grows the addressable market, as each addition serves users I currently turn away. Depth (automating intake) serves the users I already have, dramatically better, but document parsing is genuinely hard: OCR fails, layouts vary by employer, and a silent misread is worse than asking the user to type.',
         call:
-          'Depth first. I built the OCR pipeline: Tesseract and pdfplumber for extraction, OpenAI Structured Outputs with Pydantic schemas for validation, so W-2, 1042-S, and I-94 data flows in from an upload. The schema layer was the key call: every extracted field validates against a typed contract, and anything that fails validation falls back to a human-confirm step instead of passing through silently.',
+          'Depth first. I built the first intake on Tesseract and pdfplumber, with OpenAI Structured Outputs and Pydantic schemas on top, for the W-2, 1042-S, and I-94. It has since been rebuilt: a vision model reads the page itself, because a W-2\'s text alone loses which number sits in which box, and it now takes a passport, I-20, and 1099 too. The typed schema was the key call and is still there.',
         result:
-          '90% reduction in manual data entry, and total filing time from about 35 minutes to under 10 in self-testing. The structured-output contract meant OCR errors surfaced as "please confirm this field," never as a wrong number on a form.',
+          'Filing time went from about 35 minutes to under 10 in self-testing. Today a typical student answers 6 to 8 short questions. Everything read from a paper is shown for checking before it reaches a form, so a misread has a person in front of it.',
       },
       {
         title: 'Three forms for the season, New York next',
@@ -782,9 +785,10 @@ export const deepDives: DeepDive[] = [
     ],
     outcomes: [
       { stat: '<10 min', label: 'Filing time in self-testing, down from 35 min of manual intake' },
-      { stat: '90%', label: 'Reduction in manual data entry via OCR pipeline' },
+      { stat: '6 to 8', label: 'Short questions for a typical student. About 22 personal details are read from the papers instead' },
       { stat: '100%', label: 'Math accuracy by construction: the model never computes a figure' },
       { stat: '66', label: 'Treaty countries, each verified against IRS Publication 901' },
+      { stat: '585', label: 'Automated tests on the tax engine, including five full returns worked out by hand' },
       { stat: 'Fed + NY', label: 'Mail-ready packets: 1040-NR with schedules, 8843, 8833, 843, and New York IT-203' },
     ],
     retro: [
