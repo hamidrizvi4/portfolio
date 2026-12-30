@@ -3,31 +3,29 @@
 @tailwind utilities;
 
 /* ============================================
-   DESIGN TOKENS — neutral black, warm white, one red
-   Neutrals stay close to grey so product screenshots carry the colour.
+   DESIGN TOKENS — black, burgundy, camel
    --burgundy fails contrast as text on --ink: fills, shapes, and glows
-   only. --burgundy-bright is the one accent and passes at any size (5:1).
-   Body text is --beige, secondary text and labels are --camel.
+   only. --burgundy-bright is 3.4:1 on --ink: text at 24px+ (19px+ bold)
+   only, never body-size links or labels.
+   Body text is always --beige or --camel.
    ============================================ */
 :root {
-  /* Headlines in Palatino: macOS/iOS ship it; Palatino Linotype on Windows;
-     URW Palladio / P052 on Linux are metric-compatible clones. Reading text
-     and labels are self-hosted (app/fonts.ts). */
+  /* Palatino everywhere: macOS/iOS ship it; Palatino Linotype on Windows;
+     URW Palladio / P052 on Linux are metric-compatible clones. */
   --font-display: Palatino, 'Palatino Linotype', 'Book Antiqua', 'URW Palladio L', P052, serif;
-  --font-body: var(--font-sans), system-ui, sans-serif;
-  --font-mono: var(--font-code), ui-monospace, monospace;
+  --font-body: var(--font-display);
+  --font-mono: var(--font-display);
 
   /* Channels are the source (Tailwind needs them for opacity modifiers);
      the plain vars below are for direct CSS use. */
-  --ink-rgb: 10 10 11; /* #0A0A0B */
-  --ink-2-rgb: 20 20 22; /* #141416 */
-  --ink-3-rgb: 30 30 33; /* #1E1E21 */
-  --beige-rgb: 237 232 224; /* #EDE8E0 */
-  --camel-rgb: 181 170 155; /* #B5AA9B */
-  --camel-dim-rgb: 143 134 122; /* #8F867A */
-  --code-rgb: 122 168 201; /* #7AA8C9, deterministic code in the diagrams */
+  --ink-rgb: 10 9 8; /* #0A0908 */
+  --ink-2-rgb: 20 17 16; /* #141110 */
+  --ink-3-rgb: 30 25 23; /* #1E1917 */
+  --beige-rgb: 232 220 200; /* #E8DCC8 */
+  --camel-rgb: 193 154 107; /* #C19A6B */
+  --camel-dim-rgb: 140 115 85; /* #8C7355 */
   --burgundy-rgb: 110 26 40; /* #6E1A28 */
-  --burgundy-bright-rgb: 217 88 104; /* #D95868 */
+  --burgundy-bright-rgb: 178 58 72; /* #B23A48 */
 
   --ink: rgb(var(--ink-rgb));
   --ink-2: rgb(var(--ink-2-rgb));
@@ -58,8 +56,8 @@
     color: var(--beige);
   }
   body {
-    font-family: var(--font-body);
-    font-size: 1rem;
+    font-family: var(--font-body), Georgia, serif;
+    font-size: 1.0625rem;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -94,28 +92,12 @@
 
   /* The signature eyebrow: mono, uppercase, bracketed by the caller. */
   .label {
-    font-family: var(--font-mono);
+    font-family: var(--font-mono), ui-monospace, monospace;
     font-size: 0.75rem;
     line-height: 1.4;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--camel);
-  }
-
-  /* Labels that are links are only a line tall: widen what a finger can hit. */
-  a.label,
-  button.label,
-  .label > a,
-  .label > button {
-    position: relative;
-  }
-  a.label::after,
-  button.label::after,
-  .label > a::after,
-  .label > button::after {
-    content: '';
-    position: absolute;
-    inset: -0.5rem -0.25rem;
   }
 
   .skip-link {
@@ -199,9 +181,9 @@ html.has-custom-cursor [data-cursor] * {
    so every Tailwind color utility inside follows. */
 [data-tone='light'] {
   --ink-rgb: 255 255 255;
-  --beige-rgb: 10 10 11;
-  --camel-rgb: 92 87 80;
-  --rule: rgb(10 10 11 / 0.14);
+  --beige-rgb: 10 9 8;
+  --camel-rgb: 96 78 58;
+  --rule: rgb(10 9 8 / 0.14);
 }
 
 /* The glass bubble that opens the menu over the hero. */
@@ -232,48 +214,6 @@ html.has-custom-cursor [data-cursor] * {
     radial-gradient(80% 90% at 100% 10%, #e9e2f4, transparent 70%),
     radial-gradient(90% 80% at 70% 100%, #f8ecdc, transparent 70%),
     #fbf7f4;
-}
-
-/* Apple's app-icon corner (a superellipse) as a mask, so it works in every browser. */
-.squircle {
-  --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M100.00%2050.00L99.96%2066.80L99.83%2072.14L99.61%2076.01L99.31%2079.12L98.92%2081.75L98.44%2084.05L97.87%2086.08L97.20%2087.89L96.44%2089.52L95.58%2091.00L94.61%2092.33L93.53%2093.53L92.33%2094.61L91.00%2095.58L89.52%2096.44L87.89%2097.20L86.08%2097.87L84.05%2098.44L81.75%2098.92L79.12%2099.31L76.01%2099.61L72.14%2099.83L66.80%2099.96L50.00%20100.00L33.20%2099.96L27.86%2099.83L23.99%2099.61L20.88%2099.31L18.25%2098.92L15.95%2098.44L13.92%2097.87L12.11%2097.20L10.48%2096.44L9.00%2095.58L7.67%2094.61L6.47%2093.53L5.39%2092.33L4.42%2091.00L3.56%2089.52L2.80%2087.89L2.13%2086.08L1.56%2084.05L1.08%2081.75L0.69%2079.12L0.39%2076.01L0.17%2072.14L0.04%2066.80L0.00%2050.00L0.04%2033.20L0.17%2027.86L0.39%2023.99L0.69%2020.88L1.08%2018.25L1.56%2015.95L2.13%2013.92L2.80%2012.11L3.56%2010.48L4.42%209.00L5.39%207.67L6.47%206.47L7.67%205.39L9.00%204.42L10.48%203.56L12.11%202.80L13.92%202.13L15.95%201.56L18.25%201.08L20.88%200.69L23.99%200.39L27.86%200.17L33.20%200.04L50.00%200.00L66.80%200.04L72.14%200.17L76.01%200.39L79.12%200.69L81.75%201.08L84.05%201.56L86.08%202.13L87.89%202.80L89.52%203.56L91.00%204.42L92.33%205.39L93.53%206.47L94.61%207.67L95.58%209.00L96.44%2010.48L97.20%2012.11L97.87%2013.92L98.44%2015.95L98.92%2018.25L99.31%2020.88L99.61%2023.99L99.83%2027.86L99.96%2033.20Z'/%3E%3C/svg%3E");
-  -webkit-mask: var(--shape) center / 100% 100% no-repeat;
-  mask: var(--shape) center / 100% 100% no-repeat;
-}
-
-/* A framed picture in the laptop's intro (IntroIcon.tsx), sized by the text around it. */
-.intro-icon {
-  position: relative;
-  display: inline-block;
-  width: 1.2em;
-  height: 1.2em;
-  /* Centred on the capitals, without pushing the lines apart. */
-  margin: -0.4em 0.18em -0.25em 0.04em;
-  vertical-align: baseline;
-}
-@keyframes intro-wave {
-  0%,
-  55%,
-  100% {
-    transform: rotate(0deg);
-  }
-  8%,
-  24%,
-  40% {
-    transform: rotate(16deg);
-  }
-  16%,
-  32%,
-  48% {
-    transform: rotate(-10deg);
-  }
-}
-.intro-wave {
-  transform-origin: 60% 95%;
-  animation: intro-wave 3.2s ease-in-out infinite;
-}
-html[data-motion-paused] .intro-wave {
-  animation-play-state: paused;
 }
 
 /* AskOrb "listening" ripple rings. Frozen and faint when motion is paused. */

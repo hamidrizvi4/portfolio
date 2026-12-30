@@ -3,11 +3,10 @@
 /**
  * ContactForm.tsx
  *
- * A short form that hands off to the visitor's own email: nothing is sent
- * from this site, so there is no backend, key, or spam surface. Two ways out,
- * because many people have no desktop mail app: a mailto: link, or Gmail's
- * compose window in a new tab. Without JavaScript the native mailto form
- * action still opens the mail client.
+ * A short form that hands off to the visitor's email app: nothing is sent
+ * from this site, so there is no backend, key, or spam surface. With
+ * JavaScript, submit composes a mailto: link with a subject and body; without
+ * it, the native mailto form action still opens the mail client.
  */
 
 import { useState } from 'react';
@@ -21,18 +20,11 @@ export default function ContactForm() {
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const viaGmail = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'gmail';
     const form = new FormData(e.currentTarget);
     const field = (name: string) => String(form.get(name) ?? '').trim();
     const subject = `Hello from ${field('name')}`;
     const body = `${field('message')}\n\n${field('name')}\n${field('email')}`;
-    const query = `subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    if (viaGmail) {
-      const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${profile.email}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      window.open(gmail, '_blank', 'noopener');
-    } else {
-      window.location.href = `mailto:${profile.email}?${query}`;
-    }
+    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setOpened(true);
   };
 
@@ -60,21 +52,14 @@ export default function ContactForm() {
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <button
           type="submit"
-          className="rounded-full bg-beige px-6 py-3 text-ink transition-colors duration-base hover:bg-camel"
+          className="rounded-full bg-beige px-6 py-3 text-ink transition-colors duration-base hover:bg-burgundy-bright hover:text-beige"
         >
           Open in my email app →
         </button>
-        <button
-          type="submit"
-          value="gmail"
-          className="rounded-full border border-beige/30 px-6 py-3 text-beige transition-colors duration-base hover:border-beige hover:bg-beige hover:text-ink"
-        >
-          Open in Gmail ↗
-        </button>
-        <p className="text-sm text-camel">Nothing is sent from this site; your email opens with the message filled in.</p>
+        <p className="text-sm text-camel">Nothing is sent from this site; your email app opens with the message filled in.</p>
       </div>
       <p role="status" aria-live="polite" className="text-sm text-beige">
-        {opened && `If nothing opened, write to ${profile.email}.`}
+        {opened && `If your email app didn't open, write to ${profile.email}.`}
       </p>
     </form>
   );

@@ -11,7 +11,6 @@ export const NAV = [
 export const SOCIALS = [
   { label: 'LinkedIn', href: profile.linkedin },
   { label: 'GitHub', href: profile.github },
-  { label: 'Résumé', href: profile.resume },
 ] as const;
 
 const nycFormat = new Intl.DateTimeFormat('en-US', {

@@ -109,14 +109,6 @@ export default function Header() {
                 {item.label}
               </Link>
             ))}
-            <a
-              href={profile.resume}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-camel transition-colors duration-fast hover:text-beige"
-            >
-              Résumé<span className="sr-only"> (PDF, opens in a new tab)</span>
-            </a>
             <Link
               href="/contact"
               className="whitespace-nowrap rounded-full border border-rule px-4 py-2 text-sm text-beige transition-colors duration-fast hover:border-beige hover:bg-beige hover:text-ink"

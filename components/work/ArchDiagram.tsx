@@ -2,8 +2,8 @@
  * ArchDiagram.tsx
  *
  * Case study architecture as HTML boxes and connectors, the LexTrack style
- * for every project. Colour is ownership: blue is deterministic code,
- * red is the model, white is the person. A dashed inset marks whatever
+ * for every project. Colour is ownership: camel is deterministic code,
+ * burgundy is the model, beige is the person. A dashed inset marks whatever
  * the project's legend says it marks. Content is data: `architecture` in
  * lib/deep-dives.ts. A step that is an array forks into two lanes and joins
  * back on the next step. LexTrackDiagram reuses the primitives exported here.
@@ -14,7 +14,7 @@ import type { Arch, ArchBox, Tone } from '@/lib/deep-dives';
 
 const TONE: Record<Tone, string> = {
   person: 'border-t-beige/60',
-  rules: 'border-t-code',
+  rules: 'border-t-camel',
   model: 'border-t-burgundy-bright',
 };
 
@@ -109,7 +109,7 @@ export function Join() {
   );
 }
 
-const SWATCH: Record<Tone, string> = { rules: 'bg-code', model: 'bg-burgundy-bright', person: 'bg-beige/60' };
+const SWATCH: Record<Tone, string> = { rules: 'bg-camel', model: 'bg-burgundy-bright', person: 'bg-beige/60' };
 
 export function Legend({ tones, person, inset }: { tones: Tone[]; person: string; inset?: string }) {
   const names: Record<Tone, string> = { rules: 'Deterministic code', model: 'Model', person };

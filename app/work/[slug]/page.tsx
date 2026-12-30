@@ -42,20 +42,7 @@ function load(slug: string) {
 
 export function generateMetadata({ params }: Params): Metadata {
   const data = load(params.slug);
-  if (!data) return {};
-  const { project, dive } = data;
-  const url = `/work/${project.slug}`;
-  const title = `${project.title} · Hamid Rizvi`;
-  const image = project.film?.poster ?? project.hero?.src;
-  // A shared link shows this project's own picture, not the site card.
-  const images = image ? [image] : undefined;
-  return {
-    title: project.title,
-    description: dive.subtitle,
-    alternates: { canonical: url },
-    openGraph: { title, description: dive.subtitle, url, type: 'article', images },
-    twitter: { card: 'summary_large_image', title, description: dive.subtitle, images },
-  };
+  return data ? { title: data.project.title, description: data.dive.subtitle } : {};
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -188,7 +175,7 @@ export default function CaseStudyPage({ params }: Params) {
     })),
     dive.retro.length > 0 && {
       id: 'retro',
-      label: 'What I’d do differently',
+      label: "What I'd do differently",
       body: (
         <ol className={`flex flex-col ${PROSE}`}>
           {dive.retro.map((r, n) => (

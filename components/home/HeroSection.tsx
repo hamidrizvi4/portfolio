@@ -18,12 +18,13 @@
  * the same content as two ordinary blocks (the motion-reduce: classes).
  */
 
+import localFont from 'next/font/local';
 import { useEffect, useRef } from 'react';
 import { useMotionPrefs } from '@/components/site/Providers';
 import { heroLight } from '@/lib/hero-state';
-import { profile } from '@/lib/personal-data';
 import HeroHead from './HeroHead';
-import IntroIcon, { type IconName } from './IntroIcon';
+
+const sans = localFont({ src: '../../app/fonts/InstrumentSans.woff2', weight: '400 700', display: 'swap' });
 
 /** The laptop's screen inside avatar.webp, as fractions of the image. */
 const SCREEN = { x: 0.2249, y: 0.599, w: 0.5461, h: 0.2495 };
@@ -35,29 +36,19 @@ const FILL = 0.9;
 const REST = 0.15;
 const TRACK = ZOOM + FILL + REST;
 
-/**
- * The intro on the laptop. `accent` sets a phrase in italics; `icon` puts a
- * framed picture in front of its first word. Every claim traces to lib/hamid-knowledge.md.
- */
-const INTRO: { text: string; accent?: true; icon?: IconName }[] = [
-  { text: 'hi, i’m' },
-  { text: 'Hamid, an', icon: 'hamid' },
-  { text: 'AI and product engineer', accent: true, icon: 'orb' },
-  { text: 'in' },
-  { text: 'New\u00a0York.', icon: 'newYork' },
-  { text: 'i studied computer science, then management of technology at' },
-  { text: 'NYU.', icon: 'nyu' },
-  { text: 'at' },
-  { text: 'LexTrack AI', accent: true, icon: 'lextrack' },
-  { text: 'i built the evals that picked our production models, and a fallback that cut inference cost' },
-  { text: '40%.', accent: true },
-  { text: 'on my own i’ve built a support agent scored against labeled tickets, and an NYC compliance desk where' },
-  { text: 'code, not the model,', accent: true },
-  { text: 'sets the legal deadlines. i’m looking for a team to build with next.' },
+/** The intro on the laptop. `true` marks an accent phrase. Every claim traces to lib/hamid-knowledge.md. */
+const INTRO: [text: string, accent?: true][] = [
+  ['hi, i’m Hamid, an'],
+  ['AI engineer', true],
+  ['in New York. i studied computer science, then management of technology at NYU. at'],
+  ['LexTrack AI', true],
+  ['i built the evals that picked our production models, and a fallback that cut inference cost'],
+  ['40%.', true],
+  ['on my own i’ve built a support agent scored against labeled tickets, and an NYC compliance platform where'],
+  ['code, not the model,', true],
+  ['sets the legal deadlines. i’m looking for a team to build with next.'],
 ];
-const WORDS = INTRO.flatMap(({ text, accent, icon }) =>
-  text.split(' ').map((word, i) => ({ word, accent, icon: i === 0 ? icon : undefined })),
-);
+const WORDS = INTRO.flatMap(([text, accent]) => text.split(' ').map((word) => ({ word, accent })));
 /** "hi, i’m Hamid," is inked from the start, so the laptop reads as a greeting. */
 const LIT = 3;
 const FAINT = 0.16;
@@ -74,7 +65,7 @@ export default function HeroSection() {
   const avatarRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
-  const introRef = useRef<HTMLDivElement>(null);
+  const introRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -182,7 +173,7 @@ export default function HeroSection() {
       ref={sectionRef}
       id="hero"
       aria-label="Introduction"
-      className="relative overflow-clip rounded-b-[clamp(1.5rem,3vw,3rem)] bg-white text-[#0a0a0b] motion-reduce:!h-auto"
+      className={`${sans.className} relative bg-white text-ink motion-reduce:!h-auto`}
       style={{ height: `calc(100lvh + ${TRACK * 100}svh)` }}
     >
       <div
@@ -201,20 +192,18 @@ export default function HeroSection() {
             ref={copyRef}
             className="absolute inset-x-0 top-[calc(var(--header-h)+0.5rem)] px-gutter wide:top-[42svh] wide:max-w-[calc(24vw+var(--gutter))] wide:pr-0"
           >
-            <h1 className="text-[0.8125rem] text-[#0a0a0b]/60">
-              <span className="sr-only">Hamid Rizvi, </span>AI Engineer · Product Engineer
+            <h1 className="text-[0.8125rem] text-ink/60">
+              <span className="sr-only">Hamid Rizvi, </span>AI Engineer · Agents and Evals
             </h1>
             <p className="mt-2 max-w-[26rem] text-pretty text-[clamp(1.25rem,1.75vw,2.1rem)] font-medium leading-[1.18] tracking-[-0.015em]">
-              i build AI products where the model, the code, and a human each own the right part, then prove it with evals.
+              i build AI systems that decide what the model, the code, and a human each own, then prove it with evals.
             </p>
-            <p className="mt-4 hidden gap-5 text-[0.9375rem] text-[#0a0a0b]/60 wide:flex">
-              <a href="#work" className="underline-offset-4 hover:text-[#0a0a0b] hover:underline">
-                skip to the work ↓
-              </a>
-              <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-[#0a0a0b] hover:underline">
-                résumé ↗<span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </p>
+            <a
+              href="#work"
+              className="mt-4 hidden text-[0.9375rem] text-ink/60 underline-offset-4 hover:text-ink hover:underline wide:inline-block"
+            >
+              skip to the work ↓
+            </a>
           </div>
         </div>
 
@@ -223,24 +212,16 @@ export default function HeroSection() {
           ref={screenRef}
           className="hero-screen invisible absolute left-0 top-0 flex origin-top-left items-center justify-center will-change-transform motion-reduce:visible motion-reduce:relative motion-reduce:py-24"
         >
-          {/* A div, not a p: the orb icon is made of divs, which a paragraph can't hold. */}
-          <div
+          <p
             ref={introRef}
-            className="w-[min(100vw-2*var(--gutter),25em)] text-[clamp(1.3rem,min(3.1vw,5.4svh),3.4rem)] leading-[1.34] tracking-[-0.02em] [@media(min-width:768px)_and_(min-height:700px)]:text-[clamp(1.9rem,min(3.1vw,5.4svh),3.4rem)]"
+            className="w-[min(100vw-2*var(--gutter),25em)] text-[clamp(1.3rem,min(3.1vw,5.4svh),3.4rem)] leading-[1.28] tracking-[-0.02em]"
           >
-            {WORDS.map(({ word, accent, icon }, i) => (
+            {WORDS.map(({ word, accent }, i) => (
               <span key={i} className={accent && 'font-display italic tracking-normal'}>
-                {icon ? (
-                  <span className="whitespace-nowrap">
-                    <IntroIcon name={icon} />
-                    {word}
-                  </span>
-                ) : (
-                  word
-                )}{' '}
+                {word}{' '}
               </span>
             ))}
-          </div>
+          </p>
         </div>
       </div>
     </section>

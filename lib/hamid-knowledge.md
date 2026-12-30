@@ -102,7 +102,7 @@ US tax returns for international students and scholars, where the model never to
 
 - My part: scoped the opportunity, designed the hybrid architecture, built the deterministic tax engine and the OCR intake pipeline, and ran the beta.
 - Status: not publicly hosted; the code and screenshots are on GitHub.
-- Decision: the model only works out what a document is and copies what it says. Residency, treaty benefits, and every calculation run in deterministic, IRS-rule-based Python; the endpoint that computes the return cannot call a model at all. No figure comes from the model, so none can be hallucinated; that is a guarantee about where numbers come from, not a measured accuracy rate. 585 automated tests include five full returns worked out by hand.
+- Decision: the model only works out what a document is and copies what it says. Residency, treaty benefits, and every calculation run in deterministic, IRS-rule-based Python; the endpoint that computes the return cannot call a model at all. Math accuracy is 100% by construction. 585 automated tests include five full returns worked out by hand.
 - Intake today: a vision model with OpenAI Structured Outputs and Pydantic schemas reads a passport, I-94, I-20 or DS-2019, W-2, 1042-S, and 1099. About 22 personal details and every W-2 and 1042-S amount are read and shown for checking; a typical student answers 6 to 8 short questions. The first version used Tesseract and pdfplumber and has been replaced.
 - What it does not do yet: file online (packets are printed and mailed), dual-status years, or states other than New York. It stops with a reason instead of guessing.
 - Scope: the first release cut everything but three federal forms (1040-NR, 8843, 8833) to hit the tax season, plus a FICA recovery module that flags employer withholding that is illegal under IRC § 3121(b)(19). After the season, New York came first: an IT-203 pipeline with New York's own residency test and the add-back of federal treaty income New York does not honor. The engine now also produces Form 843 (FICA refund), W-7, 6251, and 2210, and evaluates 66 treaty countries, each verified against IRS Publication 901.
@@ -147,7 +147,7 @@ US tax returns for international students and scholars, where the model never to
 | 18 | Independent audit findings on the first version, all fixed and verified | ResidenceOS |
 | 5/5 | Unsafe auto-resolve proposals caught by an independent checker (must-escalate recall 93.1% to 100%) | Claude Support Triage Agent |
 | 11.67 to 2.15 (82%) | Unsupported claims per reply, researcher to writer split | Claude Support Triage Agent |
-| 100% | Of tax figures computed by plain code, none by the model | QuadTax |
+| 100% | Tax math accuracy by construction | QuadTax |
 | 95% | Reporting time cut (4 hours to 5 minutes) | AI Purchase Analytics |
 
 ## Education

@@ -17,7 +17,7 @@ export const profile = {
   resume: '/Hamid-Rizvi-Resume.pdf',
 
   // Status line for the contact page
-  availability: "NYU ’26, open to AI Engineer, Forward Deployed Engineer, and Product Engineer roles, including agent and eval work. Available now.",
+  availability: "NYU '26, open to AI Engineer, Forward Deployed Engineer, and Product Engineer roles, including agent and eval work. Available now.",
 
   // Work authorization, exactly as the résumé states it.
   workAuth: 'F-1 OPT, STEM OPT eligible through 2029',
@@ -46,7 +46,7 @@ export const caseStudies: CaseStudy[] = [
   {
     id: 'lextrack',
     problem: 'SMB restaurants needed SevenRooms-grade reservation systems but could not afford them, and existing no-code tools required 30+ minutes of manual metadata config per merchant, killing time-to-value before users even saw the product.',
-    build: 'As capstone lead: a zero-to-one reservation template inside a 1-click no-code platform, with deterministic rules for every field that has one right answer and Gemini only for the ambiguous rest. 80+ metadata fields across 11 categories, generated from a single prompt. As an intern: an eval framework for production model selection, a 3-layer fallback architecture in TypeScript, and the production RAG pipelines behind LexTrack’s B2B deployments.',
+    build: 'As capstone lead: a zero-to-one reservation template inside a 1-click no-code platform, with deterministic rules for every field that has one right answer and Gemini only for the ambiguous rest. 80+ metadata fields across 11 categories, generated from a single prompt. As an intern: an eval framework for production model selection, a 3-layer fallback architecture in TypeScript, and the production RAG pipelines behind LexTrack\'s B2B deployments.',
     impact: [
       'Capstone: 25+ merchant interviews showed merchants distrusted AI-generated config they could not verify, so I kept the architecture hybrid, and replaced a multi-step wizard with one prompt plus a review screen: onboarding cut 80% (30 min to 5 min)',
       'Capstone: 0 to 50+ active users in 8 weeks, 85% weekly retention, 4.2/5 CSAT, and 70% lower LLM cost than the all-LLM prototype through caching and fallback logic',
@@ -58,7 +58,7 @@ export const caseStudies: CaseStudy[] = [
   {
     id: 'residenceos',
     problem: "New York apartment buildings run on overlapping deadlines, each on its own clock: gas piping (LL152), facades (LL11), emissions (LL97), energy reports, boilers, elevators, registration. One missed gas filing can cost $5,000, and a late facade report costs $1,000 a month. A firm with 5 to 50 buildings has all of these and no compliance department. The common miss is not the inspection. It is the filing that proves it happened.",
-    build: "A compliance desk. Every Monday the firm gets one list: what is due, what proof is missing, and who to call. Someone uploads or emails in a report, a model quotes the facts printed on it, and nothing counts until a person at the firm confirms it. Due dates come from a versioned TypeScript rule table built on the city’s published schedule, never from the model or the document. An inspection report alone does not close a gas deadline; the filing confirmation does.",
+    build: "A compliance desk. Every Monday the firm gets one list: what is due, what proof is missing, and who to call. Someone uploads or emails in a report, a model quotes the facts printed on it, and nothing counts until a person at the firm confirms it. Due dates come from a versioned TypeScript rule table built on the city's published schedule, never from the model or the document. An inspection report alone does not close a gas deadline; the filing confirmation does.",
     impact: [
       'A deterministic deadline engine for 12 kinds of deadline. For gas piping, the common "inspection date + 4 years" logic gave the wrong legal deadline for 2 of 3 test buildings, because DOB runs a rotating district schedule',
       'Every date is read twice, once from the text and once from the page image. When the two differ, the app asks instead of choosing',
@@ -76,8 +76,8 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: 'triage',
-    problem: "Every API company’s support queue has two tiers: a large one of repetitive, doc-answerable tickets, and a smaller one of billing disputes, security reports, sales, and bug reports where a bot’s confident wrong answer is the expensive failure. The hard part isn’t getting an agent to answer tickets. It’s knowing which ones it must not answer, and proving it.",
-    build: "A tool-calling agent grounded in Anthropic’s public docs (pgvector RAG, a live status-page check, mocked account and pricing lookups) that proposes a category, a cited draft, and two confidence signals. A deterministic router, not the model, makes the call. On top: a hand-labeled evaluation harness, an independent checker on a second model family that can only escalate, and a researcher → writer split where code verifies every citation. A review queue, a dashboard, and a public intro site with the full results sit over all of it.",
+    problem: "Every API company's support queue has two tiers: a large one of repetitive, doc-answerable tickets, and a smaller one of billing disputes, security reports, sales, and bug reports where a bot's confident wrong answer is the expensive failure. The hard part isn't getting an agent to answer tickets. It's knowing which ones it must not answer, and proving it.",
+    build: "A tool-calling agent grounded in Anthropic's public docs (pgvector RAG, a live status-page check, mocked account and pricing lookups) that proposes a category, a cited draft, and two confidence signals. A deterministic router, not the model, makes the call. On top: a hand-labeled evaluation harness, an independent checker on a second model family that can only escalate, and a researcher → writer split where code verifies every citation. A review queue, a dashboard, and a public intro site with the full results sit over all of it.",
     impact: [
       'Must-escalate recall from 93.1% to 100% with an independent checker, with 0 unsafe auto-resolves in 120 runs for $0.00005 more per ticket. The cost, coverage falling from 26.7% to 7.5%, is published beside it',
       'Unsupported claims per reply cut from 11.67 to 2.15 by a researcher → writer split, graded by a third-family judge that was validated on planted fabrications first',
@@ -91,7 +91,7 @@ export const caseStudies: CaseStudy[] = [
     problem: 'There are nearly 1.2 million international students in the US, and nonresident students on F and J visas file a Form 8843 even with no income. TurboTax does not file nonresident returns, the specialist tools still mean 35+ minutes of copying numbers off a W-2, treaty rules differ by country, and many students never learn their employer withheld FICA tax that IRC § 3121(b)(19) says it should not have.',
     build: 'A Next.js and FastAPI app in three steps: drop in your papers, answer what they do not say, then print, sign, and mail. A vision model reads the passport, I-94, I-20, W-2, 1042-S, and 1099 into typed fields the filer checks. After that no model is involved: deterministic Python decides residency, applies treaty rules for 66 countries, each verified against IRS Publication 901, computes every figure, and fills the federal and New York forms.',
     impact: [
-      'Drew a hard line: the model only copies what a document says, and plain Python does the tax, so no figure can be hallucinated. The endpoint that computes a return cannot call a model at all',
+      'Drew a hard line: the model only copies what a document says, and plain Python does the tax, so math accuracy is 100% by construction. The endpoint that computes a return cannot call a model at all',
       'A typical student answers 6 to 8 short questions. About 22 personal details and every W-2 and 1042-S amount are read from the papers and shown for checking',
       'Stops instead of guessing: a treaty it does not cover, a dual-status year, or a missing travel date ends with a reason, not a number',
       'Ran a 5-person beta on real documents that drove two major iteration cycles on the intake flow',

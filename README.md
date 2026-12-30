@@ -1,6 +1,6 @@
 # hamid-portfolio
 
-Portfolio for [Hamid Rizvi](https://linkedin.com/in/hamid-rizvi), AI and Product Engineer, New York. Each case study covers the constraint, the calls I made, and what broke.
+Portfolio for [Hamid Rizvi](https://linkedin.com/in/hamid-rizvi), AI Engineer (Forward Deployed), New York. Each case study covers the constraint, the calls I made, and what broke.
 
 **Live:** [hamidrizvi.vercel.app](https://hamidrizvi.vercel.app)
 
