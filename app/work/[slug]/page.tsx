@@ -1,7 +1,7 @@
 /**
  * /work/[slug]: one case study.
  *
- * Skim layer first (brief §6): title and meta, 16:9 hero, Problem / What I
+ * Skim layer first (brief §6): title and meta, 16:9 hero (a film or an image), Problem / What I
  * built / Impact, outcome numbers and stack, gallery. Then the depth an FDE
  * reviewer reads for: my role, architecture, each decision as situation →
  * tradeoff → call → result, what broke, and the retro. Then the CTA and the
@@ -23,6 +23,7 @@ import SectionHeader from '@/components/home/SectionHeader';
 import LexTrackDiagram from '@/components/work/LexTrackDiagram';
 import ArchDiagram from '@/components/work/ArchDiagram';
 import Figure from '@/components/work/Figure';
+import ProjectFilm from '@/components/work/ProjectFilm';
 import ResultsTable from '@/components/work/ResultsTable';
 
 type Params = { params: { slug: string } };
@@ -235,14 +236,18 @@ export default function CaseStudyPage({ params }: Params) {
         )}
       </PageIntro>
 
-      {project.hero && (
-        <ProjectVisual
-          title={project.title}
-          shot={project.hero}
-          sizes="100vw"
-          priority
-          className="mt-12 aspect-video w-full md:mt-16"
-        />
+      {project.film ? (
+        <ProjectFilm title={project.title} film={project.film} />
+      ) : (
+        project.hero && (
+          <ProjectVisual
+            title={project.title}
+            shot={project.hero}
+            sizes="100vw"
+            priority
+            className="mt-12 aspect-video w-full md:mt-16"
+          />
+        )
       )}
 
       <section aria-labelledby="summary-label" className="container-site mt-section">

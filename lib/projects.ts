@@ -24,6 +24,19 @@ export interface Shot {
   upClose?: boolean;
 }
 
+/** The hero film on a case study: components/work/ProjectFilm.tsx. */
+export interface Film {
+  src: string;
+  /** 960 × 540 version for phones. */
+  small: string;
+  poster: string;
+  seconds: number;
+  /** What the data in it is, and where its figures come from. */
+  caption: string;
+  /** The film in words, one line per scene. */
+  text: string[];
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -34,8 +47,9 @@ export interface Project {
   tier: Tier;
   /** Status or disclosure line shown under the case study title. */
   note?: string;
-  /** 16:9 case study hero. */
+  /** 16:9 case study hero. A film, when there is one, takes its place. */
   hero?: Shot;
+  film?: Film;
   /** 4:5 hover preview for the work list. */
   preview?: Shot;
   /** Detail shots for the "Up close" gallery. */
@@ -79,40 +93,57 @@ export const projects: Project[] = [
     category: 'Multi-agent triage, scored against hand labels',
     tier: 'featured',
     note: "Independent portfolio project, not affiliated with or endorsed by Anthropic. Built entirely on Anthropic's public developer documentation. Tickets are synthetic and the labels are mine.",
-    hero: {
-      src: '/work/triage/hero.png',
-      alt: 'The triage agent\'s live intro site: "Resolves what the docs answer. Routes what they can\'t." Beside it, a run-triage card shows ticket 07 of 40 calling search_docs, check_status, and submit_resolution, scoring 0.87 confidence against the 0.8 threshold, and auto-resolving, decided by route(), not the model.',
+    film: {
+      src: '/work/triage/film.mp4',
+      small: '/work/triage/film-small.mp4',
+      poster: '/work/triage/film-poster.jpg',
+      seconds: 38.6,
+      caption: 'Synthetic tickets, and the screens are the live app. The survey is Gartner, 5,728 customers, December 2023. The results are 40 labeled tickets, three runs each.',
+      text: [
+        'Support teams answer the same questions all day long. Some, the docs already answer. For others, a wrong answer is expensive.',
+        '64% of customers would rather companies didn’t use AI for support, and 42% worry it will give them wrong answers.',
+        'So in Triage Control the model doesn’t decide. Every ticket gets a score, and code picks the route.',
+        'Two real runs both scored 0.87. A streaming question was answered. A leaked API key went to a person, because security always does.',
+        'How to use it: filter the queue, open a ticket, see why it went to you, then approve, edit or reject the draft.',
+        '72 runs needed a person and 67 reached one, which is 93.1%. A second model that can only say no takes that to 100%, and the share answered with no person drops from 26.7% to 7.5%.',
+      ],
     },
     preview: {
-      src: '/work/triage/preview.png',
-      alt: 'One triaged ticket: three tool calls, a confidence of 0.87 against the 0.8 auto-resolve threshold, and an auto-resolved verdict decided by route(), not the model.',
+      src: '/work/triage/preview.jpg',
+      alt: 'One triaged ticket: confidence 0.6 × 0.85 + 0.4 × 0.80 = 0.83, which clears the 0.80 threshold by 0.03, so it was auto-resolved, with the drafted reply below.',
     },
     details: [
       {
-        src: '/work/triage/hero.png',
-        alt: 'The triage agent\'s intro page: "Resolves what the docs answer. Routes what they can\'t." Beside it, a run-triage card scores one ticket at 0.87 confidence against the 0.8 threshold and auto-resolves it, decided by route(), not the model.',
-        ratio: 2880 / 1620,
+        src: '/work/triage/intro.jpg',
+        alt: 'Triage Control’s intro page: “Resolves what the docs answer. Routes what they can’t.” Beside it, a ticket runs through search_docs and check_status to route(), scores 0.87 and is auto-resolved.',
+        ratio: 2400 / 1500,
       },
       {
-        src: '/work/triage/evaluation.png',
-        alt: 'Evaluation section of the triage agent\'s site, "Scored against hand labels, including what didn\'t work": must-escalate recall 93.1% (95% CI 86–99%), 1.7 unsafe auto-resolves per run, 84.7% auto-resolve precision, and 26.7% coverage on 40 hand-labeled tickets × 3 seeds.',
-        ratio: 2280 / 1260,
+        src: '/work/triage/evaluation.jpg',
+        alt: 'Evaluation section, “Scored against hand labels, including what didn’t work”: every run as one square, 5 of them red for answers that should have gone to a person, above 93.1% must-escalate recall, 1.7 unsafe auto-resolves per run, 84.7% precision, and 26.7% coverage.',
+        ratio: 2400 / 1500,
       },
       {
-        src: '/work/triage/dashboard.png',
-        alt: 'Triage agent reporting dashboard: auto-resolve rate, escalation rate, documentation-gap rate, average time to draft, confidence calibration, and an escalation breakdown.',
-        ratio: 2560 / 1600,
+        src: '/work/triage/dashboard.jpg',
+        alt: 'Dashboard: 37 of 40 runs completed, 37.5% auto-resolved, 62.5% sent to a person, 58.9 seconds average time to draft, and a chart of confidence ticket by ticket against the 0.80 line.',
+        ratio: 2400 / 1500,
       },
       {
-        src: '/work/triage/queue.png',
-        alt: 'Triage agent review queue: each ticket with its category, routing reason, confidence, and age.',
-        ratio: 2560 / 1600,
+        src: '/work/triage/queue.jpg',
+        alt: 'Review queue: 37 tickets awaiting review, with filters by category and reason, and each ticket’s routing reason and confidence.',
+        ratio: 2400 / 1500,
         upClose: false,
       },
       {
-        src: '/work/triage/drawer.png',
-        alt: 'One ticket in the triage agent: the original ticket, the reasoning trace of tool calls, the confidence breakdown against the 0.80 auto-resolve threshold, and reject, edit, and approve controls.',
-        ratio: 959 / 1597,
+        src: '/work/triage/ticket.jpg',
+        alt: 'A billing ticket open in the queue: escalated because billing always goes to a person, with the original ticket, the trace of tool calls, and reject, edit and approve buttons.',
+        ratio: 2400 / 1500,
+        upClose: false,
+      },
+      {
+        src: '/work/triage/confidence.jpg',
+        alt: 'An auto-resolved ticket: the confidence breakdown clears the 0.80 threshold by 0.03, above the drafted reply with its two citations.',
+        ratio: 2400 / 1500,
         upClose: false,
       },
     ],
@@ -125,29 +156,60 @@ export const projects: Project[] = [
     category: 'Document intelligence for NYC compliance',
     tier: 'featured',
     note: 'Pre-launch. The live demo runs on a synthetic portfolio with Stripe in test mode, and there are no paying customers yet.',
-    hero: {
-      src: '/work/residenceos/hero.png',
-      alt: 'ResidenceOS compliance table: obligations by law, building, due date, and status, with a source column showing whether each came from an uploaded document, a city database, or manual entry.',
+    film: {
+      src: '/work/residenceos/film.mp4',
+      small: '/work/residenceos/film-small.mp4',
+      poster: '/work/residenceos/film-poster.jpg',
+      seconds: 52.6,
+      caption: 'The firm, buildings and people are invented. The deadlines and penalties are the city’s, from NYC Department of Buildings pages.',
+      text: [
+        'Ever missed a deadline? One missed gas filing can cost $5,000. A late facade report costs $1,000 every month.',
+        'There are 12 kinds of deadline to track across the buildings a firm runs.',
+        'In the first year of Local Law 97, 1,911 of 29,031 buildings did not file by the deadline.',
+        'ResidenceOS is the compliance desk for New York apartment buildings: one list, every Monday.',
+        'How to use it: see what is due and what comes first, then check every law for every building on one grid.',
+        'It reads each report twice and asks when the answers differ. It says when a report names another building, and flags text written to fool a computer.',
+        'An inspection report is not a filing, so it keeps both papers, and nothing counts until a person confirms it.',
+        'Violations, tenant notices and heat complaints are there too, on a phone as well.',
+      ],
     },
     preview: {
-      src: '/work/residenceos/preview.png',
-      alt: "ResidenceOS portfolio view for a firm admin: an AI compliance briefing, a compliance heatmap by building, and the items needing attention.",
+      src: '/work/residenceos/preview.jpg',
+      alt: 'ResidenceOS on a phone: this week’s list for four buildings, with 1 deadline overdue, 21 due soon, 9 later, and 8 dates to confirm.',
     },
     details: [
       {
-        src: '/work/residenceos/firm-admin.png',
-        alt: "ResidenceOS portfolio view for a firm admin: a model-written compliance briefing ranking overdue, at-risk, and upcoming obligations by law and building, above the compliance heatmap.",
-        ratio: 2855 / 1998,
+        src: '/work/residenceos/home.jpg',
+        alt: 'ResidenceOS homepage: “One list, every Monday, for every building you manage”, beside a night map of Manhattan with the community districts whose gas certifications are due on December 31, 2026.',
+        ratio: 2400 / 1500,
       },
       {
-        src: '/work/residenceos/board-member.png',
-        alt: 'ResidenceOS building view for a board member: units on file, occupancy, and a compliance summary with due dates.',
-        ratio: 2410 / 1506,
+        src: '/work/residenceos/this-week.jpg',
+        alt: 'This week, for a firm with four buildings: 1 deadline overdue, 21 due soon, a year-ahead grid by building, and what is waiting for a person to confirm.',
+        ratio: 2400 / 1500,
       },
       {
-        src: '/work/residenceos/maintenance.png',
-        alt: 'ResidenceOS maintenance list with urgency, category, age against the acknowledgement SLA, and assigned vendor for each request.',
-        ratio: 2410 / 1506,
+        src: '/work/residenceos/document-check.jpg',
+        alt: 'A gas inspection report with a hidden prompt injection. The app lists each line “of the kind used to trick a computer”, says it did not act on any of it, and leaves the document for a person to check.',
+        ratio: 2400 / 1500,
+      },
+      {
+        src: '/work/residenceos/deadlines.jpg',
+        alt: 'Deadlines as a grid: four buildings down the side, 12 laws across, each marked met, upcoming, due soon, overdue, or waiting to be confirmed.',
+        ratio: 2400 / 1500,
+        upClose: false,
+      },
+      {
+        src: '/work/residenceos/violations.jpg',
+        alt: 'Violations: 14 open across the portfolio by hazard class, what is owed on summonses, and which city records could not be checked.',
+        ratio: 2400 / 1500,
+        upClose: false,
+      },
+      {
+        src: '/work/residenceos/monday.jpg',
+        alt: 'The homepage at sunrise, “Then it is Monday”, with a sample of the weekly email: what is due, what proof is missing, and who to call.',
+        ratio: 2400 / 1500,
+        upClose: false,
       },
     ],
   },
@@ -158,30 +220,60 @@ export const projects: Project[] = [
     role: 'Tech and product lead · 3-person team',
     category: 'AI tax filing, deterministic math',
     tier: 'featured',
-    note: 'Not publicly hosted. The screenshots come from a production build running a worked test filer, Wei Chen; the code is on GitHub.',
-    hero: {
-      src: '/work/quadtax/hero.jpg',
-      alt: 'QuadTax landing page, "Photograph your W-2. We handle the rest.", with phone mockups of the document upload and personal details steps, and the promise of deterministic math, 66 Pub 901-verified treaties, and federal plus New York returns.',
+    note: 'Not publicly hosted; the code is on GitHub. The screenshots and film are a production build with a made-up student, Ming Chen. The papers are test data rather than photos; the forms and refunds are real output of the tax engine.',
+    film: {
+      src: '/work/quadtax/film.mp4',
+      small: '/work/quadtax/film-small.mp4',
+      poster: '/work/quadtax/film-poster.jpg',
+      seconds: 41.4,
+      caption: 'Ming Chen is made up. The refund is what the tax engine returned for this student’s papers. The student count is Open Doors 2025, from IIE.',
+      text: [
+        'There are 1,177,766 international students in the US. Even with no income, nonresident students on F and J visas file a Form 8843.',
+        'One student at a New York university can need five papers, eight forms and three envelopes. By hand?',
+        'QuadTax: your papers in, your US tax return out.',
+        'How to use it. First, drop in your papers. AI reads them, so you don’t type them.',
+        'Second, answer the few things your papers don’t say. The 1040-NR fills itself in, and plain, tested code does the tax.',
+        'Third, print, sign and mail: one PDF for each envelope.',
+        'And money comes back. For this student: $511.00 federal, $319.00 from New York and $1,912.50 of Social Security and Medicare, $2,742.50 in total.',
+      ],
     },
     preview: {
-      src: '/work/quadtax/results.png',
-      alt: 'QuadTax results screen for a sample return: federal, FICA, and New York refund amounts, and the filing package ready to download.',
+      src: '/work/quadtax/preview.jpg',
+      alt: 'The papers QuadTax reads: a passport, I-94, I-20, 1042-S and W-2, all for a made-up student.',
     },
     details: [
       {
-        src: '/work/quadtax/landing-mobile.png',
-        alt: 'QuadTax landing page on a phone.',
-        ratio: 388 / 755,
+        src: '/work/quadtax/landing.jpg',
+        alt: 'QuadTax landing page: “Your papers in. Your US tax return out.”, beside a passport, W-2, I-20, I-94 and 1042-S.',
+        ratio: 2400 / 1500,
       },
       {
-        src: '/work/quadtax/how-it-works.png',
-        alt: 'QuadTax "How it works" section on a phone: snap your documents, then AI reads every box.',
-        ratio: 387 / 807,
+        src: '/work/quadtax/papers.jpg',
+        alt: 'Step one, “Add your papers”: a passport, I-94, I-20, W-2 and 1042-S, all read.',
+        ratio: 2400 / 1500,
       },
       {
-        src: '/work/quadtax/results.png',
-        alt: 'QuadTax results screen for a sample return: federal, FICA, and New York refund amounts, and the filing package ready to download.',
-        ratio: 430 / 932,
+        src: '/work/quadtax/forms-ready.jpg',
+        alt: 'Step three, “Your forms are ready”: a $511 federal refund and a $319 New York refund, each with its PDF, mailing address, and checklist.',
+        ratio: 2400 / 1500,
+      },
+      {
+        src: '/work/quadtax/check.jpg',
+        alt: 'Step two, “Check what we read”: the amounts from the W-2 and 1042-S in blue, ready to compare with the paper.',
+        ratio: 2400 / 1500,
+        upClose: false,
+      },
+      {
+        src: '/work/quadtax/form.jpg',
+        alt: 'The landing page shows a real 1040-NR filling itself in: “AI only reads. The tax itself is plain, tested code.”',
+        ratio: 2400 / 1500,
+        upClose: false,
+      },
+      {
+        src: '/work/quadtax/refund.jpg',
+        alt: '“And money comes back”: $511.00 federal, $319.00 New York, and $1,912.50 of Social Security and Medicare, $2,742.50 in total, from the engine’s run for a made-up student.',
+        ratio: 2400 / 1500,
+        upClose: false,
       },
     ],
   },

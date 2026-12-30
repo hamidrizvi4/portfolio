@@ -522,8 +522,8 @@ export const deepDives: DeepDive[] = [
         figure: {
           src: '/work/triage/routing-lab.png',
           alt: 'Interactive routing calculator from the live site: sliders for retrieval score and self-certainty, category chips where the dashed ones always escalate, the computed confidence 0.6 × 0.82 + 0.4 × 0.90 = 0.852, an auto-resolve verdict, and a plot of the auto-resolve region with the route() source beside it.',
-          width: 2280,
-          height: 1200,
+          width: 2480,
+          height: 1342,
           caption: 'The live site\'s routing calculator runs the production route(), so the explanation and the agent give the same answer.',
         },
       },
@@ -551,8 +551,8 @@ export const deepDives: DeepDive[] = [
         figure: {
           src: '/work/triage/risk-coverage.png',
           alt: 'Risk-coverage chart over 65 eligible runs: the shipped signal (0.6 model-reported retrieval plus 0.4 certainty, AURC 0.187) stays lowest as coverage grows, the rejected cosine blend scores 0.277, cosine alone 0.393, self-certainty alone 0.193, and model-reported retrieval alone 0.220.',
-          width: 2280,
-          height: 880,
+          width: 2480,
+          height: 996,
           caption: 'Which signal should gate automation? Lower AURC means the tickets that need a human get sorted last. A perfect ranking scores 0.074 and no ranking about 0.354.',
         },
       },
@@ -569,8 +569,8 @@ export const deepDives: DeepDive[] = [
         figure: {
           src: '/work/triage/checker.png',
           alt: 'Checker flow from the live site: ticket and router proposal feed a deepseek-v4-flash checker that answers agree (answer ships) or escalate (human reviews), with timeout, error, or bad output escalating. Below: recall 100.0% (was 93.1%), unsafe auto-resolves 0.0 (was 1.7), coverage 7.5% (was 26.7%), extra cost $0.00005 per ticket.',
-          width: 2280,
-          height: 1160,
+          width: 2480,
+          height: 1054,
           caption: 'The checker reviews only proposed auto-resolves, so its cost lands only on those. A second model can only make the system safer; the eval prices what that costs.',
         },
       },
@@ -587,8 +587,8 @@ export const deepDives: DeepDive[] = [
         figure: {
           src: '/work/triage/split.png',
           alt: 'Researcher to writer flow from the live site: a search-only researcher passes passages P1 to P3 to a writer with no tools, a code citation check sends uncited claims or bad ids to escalation, and the router applies its usual rules. Below: 2.15 unsupported claims per reply (single agent 11.67), 76% of replies with any unsupported claim (single agent 98%), 97.9% must-escalate recall, $0.0022 per ticket.',
-          width: 2280,
-          height: 1170,
+          width: 2480,
+          height: 1032,
           caption: 'Each reply was broken into atomic claims and graded only against the evidence its writer actually had.',
         },
       },

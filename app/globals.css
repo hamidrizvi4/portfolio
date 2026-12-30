@@ -114,6 +114,28 @@
   .skip-link:focus-visible {
     transform: translateY(0);
   }
+
+  /* Seek bar under a case study film (ProjectFilm). --at is how far it has played. */
+  .film-range {
+    appearance: none;
+    height: 2.75rem;
+    background: linear-gradient(to right, var(--beige) var(--at), var(--rule) var(--at)) center / 100% 2px no-repeat;
+    cursor: pointer;
+  }
+  .film-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--beige);
+  }
+  .film-range::-moz-range-thumb {
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--beige);
+  }
 }
 
 /* Skill marquee: two copies of the list, translated -50% for a seamless loop.
