@@ -33,7 +33,7 @@ export interface Film {
   small: string;
   poster: string;
   seconds: number;
-  /** The file has a music track, so the player offers Unmute. */
+  /** The file is narrated, so the player offers Unmute. */
   sound?: boolean;
   /** What the data in it is, and where its figures come from. */
   caption: string;

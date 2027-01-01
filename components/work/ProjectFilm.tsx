@@ -5,7 +5,7 @@
  *
  * The 16:9 case study hero for a project with a film: the problem, how big it
  * is, and how the product is used. Looping, and always muted at first (browsers
- * block autoplay with sound); a film with music gets an Unmute button. It plays while on screen
+ * block autoplay with sound); a narrated film gets an Unmute button. It plays while on screen
  * unless the visitor asked for less motion or pressed "Pause motion"; pressing
  * Play here overrides that for this film. The controls sit under the picture so
  * they never cover its captions, and the text version holds the same content.
@@ -57,7 +57,10 @@ export default function ProjectFilm({ title, film }: { title: string; film: Film
     // Set on the element inside the click, which is what lets it play aloud.
     v.muted = !muted;
     setMuted(!muted);
-    if (muted) setWanted(true);
+    if (muted) {
+      v.currentTime = 0; // the narration makes sense from the start
+      setWanted(true);
+    }
   };
 
   const button = 'label shrink-0 py-3 text-beige transition-colors duration-base hover:text-burgundy-bright';
@@ -72,7 +75,7 @@ export default function ProjectFilm({ title, film }: { title: string; film: Film
         loop
         playsInline
         preload="none"
-        aria-label={`${title}: a ${film.seconds}-second film ${film.sound ? 'with music, muted until you turn the sound on' : 'without sound'}. A text version follows.`}
+        aria-label={`${title}: a ${film.seconds}-second film ${film.sound ? 'narrated over quiet music, muted until you unmute it' : 'without sound'}. A text version follows.`}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
