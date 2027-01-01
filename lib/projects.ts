@@ -33,6 +33,8 @@ export interface Film {
   small: string;
   poster: string;
   seconds: number;
+  /** The file has a music track, so the player offers Unmute. */
+  sound?: boolean;
   /** What the data in it is, and where its figures come from. */
   caption: string;
   /** The film in words, one line per scene. */
@@ -168,6 +170,7 @@ export const projects: Project[] = [
       small: '/work/residenceos/film-small.mp4',
       poster: '/work/residenceos/film-poster.jpg',
       seconds: 52.6,
+      sound: true,
       caption: 'The firm, buildings and people are invented. The deadlines and penalties are the city’s, from NYC Department of Buildings pages.',
       text: [
         'Ever missed a deadline? One missed gas filing can cost $5,000. A late facade report costs $1,000 every month.',

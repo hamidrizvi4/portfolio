@@ -4,7 +4,8 @@
  * ProjectFilm.tsx
  *
  * The 16:9 case study hero for a project with a film: the problem, how big it
- * is, and how the product is used. Silent and looping. It plays while on screen
+ * is, and how the product is used. Looping, and always muted at first (browsers
+ * block autoplay with sound); a film with music gets an Unmute button. It plays while on screen
  * unless the visitor asked for less motion or pressed "Pause motion"; pressing
  * Play here overrides that for this film. The controls sit under the picture so
  * they never cover its captions, and the text version holds the same content.
@@ -24,6 +25,7 @@ export default function ProjectFilm({ title, film }: { title: string; film: Film
   const [onScreen, setOnScreen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
+  const [muted, setMuted] = useState(true);
 
   useEffect(() => {
     if (!video.current) return;
@@ -49,6 +51,15 @@ export default function ProjectFilm({ title, film }: { title: string; film: Film
     else v.webkitEnterFullscreen?.();
   };
 
+  const toggleSound = () => {
+    const v = video.current;
+    if (!v) return;
+    // Set on the element inside the click, which is what lets it play aloud.
+    v.muted = !muted;
+    setMuted(!muted);
+    if (muted) setWanted(true);
+  };
+
   const button = 'label shrink-0 py-3 text-beige transition-colors duration-base hover:text-burgundy-bright';
 
   return (
@@ -57,11 +68,11 @@ export default function ProjectFilm({ title, film }: { title: string; film: Film
         ref={video}
         className="aspect-video w-full bg-ink-2 object-cover"
         poster={film.poster}
-        muted
+        muted={muted}
         loop
         playsInline
         preload="none"
-        aria-label={`${title}: a ${film.seconds}-second film without sound. A text version follows.`}
+        aria-label={`${title}: a ${film.seconds}-second film ${film.sound ? 'with music, muted until you turn the sound on' : 'without sound'}. A text version follows.`}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
@@ -76,6 +87,12 @@ export default function ProjectFilm({ title, film }: { title: string; film: Film
             {playing ? 'Pause' : 'Play'}
             <span className="sr-only"> the {title} film</span>
           </button>
+          {film.sound && (
+            <button type="button" className={`${button} w-20 text-left`} onClick={toggleSound}>
+              {muted ? 'Unmute' : 'Mute'}
+              <span className="sr-only"> the {title} film</span>
+            </button>
+          )}
           {/* On the left: the docked orb sits bottom right. */}
           <button type="button" className={button} onClick={fullScreen}>
             Full screen
